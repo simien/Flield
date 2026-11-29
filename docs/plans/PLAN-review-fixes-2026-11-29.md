@@ -1,6 +1,6 @@
 # Fix what the 29 November reviews found
 
-Status: approved by the owner 29 November 2026, in progress
+Status: approved by the owner 29 November 2026; all eight steps committed on 29 November, in review
 
 Two second-opinion reviews ran on 29 November 2026 against `2a77698`: one on the code since the
 25 November review, one on how the project reads as a case study. Every finding was checked against the
@@ -32,8 +32,8 @@ named under Out.
 - [x] **Layer B hint.** `buildLayerControls` appends rather than prepends, so "Layer B fills the gaps
 - [x] **Document type.** Emphasis on the document pages stays at weight 500 with `font-synthesis: none`
 - [x] **Contrast.** `.tour-chip-dismiss`, `.tab-count`, the light select chevron, `.color-hex-prefix`
-- [ ] **Assistive tech.** The 14 tour mockups get `aria-hidden`. A toast clears its text when it hides,
-- [ ] **Bumps and checks.** Every changed file's `?v=` is bumped on every page that asks for it, the
+- [x] **Assistive tech.** The 14 tour mockups get `aria-hidden`. A toast clears its text when it hides,
+- [x] **Bumps and checks.** Every changed file's `?v=` is bumped on every page that asks for it, the
 
 <!-- /memex:checklist -->
 
@@ -42,3 +42,18 @@ named under Out.
 The plausible findings that were not reproduced (hold-to-confirm on blur, picker drag latching, the
 favicon's MIME type, stale play-offer copy, the remaining link-compat coverage, the streamline wrap) and
 the landmark and heading order on the app page. Each needs a reproduction before it earns a step.
+
+## Where the plan was wrong
+
+- The baseline found six failures, and none was in the app. Two harness scripts still chose the link
+  mode `play`, which the 28 November change renamed `reroll`; repointed, all four suites passed.
+- The tour has 13 mockups, one per step, not 14. The review counted a label inside one of them.
+- "Hide the page name if it wraps" could not be one breakpoint. Each page's name stops fitting at its
+  own width, and the guide's fails twice (at 390 and under, and from 421 to 479, where the Contents label
+  returns). The header row wraps and clips instead, so a name hides exactly where it does not fit.
+- Two inherited faces hid behind the `code` fix: `pre` keeps the browser's generic monospace unless told
+  otherwise, so it needed `font-family: inherit` as well.
+- Step 8 needed no change of its own. Each step bumped what it touched and moved the dates, because
+  `checks.py origin/main` fails a step that does not, so the step is the audit that every changed file
+  (`app.js`, `style.css`, `guide.css`, `tutorial.js`) moved once on every page that asks for it and
+  nothing else moved.
