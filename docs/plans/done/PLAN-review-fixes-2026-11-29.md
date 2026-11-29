@@ -1,7 +1,7 @@
 # Fix what the 29 November reviews found
 
-Status: approved by the owner 29 November 2026; the first eight steps committed on 29 November, in review
-as pull request 19. Step 9 (#2248's copy, approved the same day) committed on `fix/motion-copy`, stacked on it
+Status: done 29 November 2026 (steps 1 to 8 as PR 19, `a31f0df`, live on flield.com the same day;
+step 9 in the pull request that carries this move)
 
 Two second-opinion reviews ran on 29 November 2026 against `2a77698`: one on the code since the
 25 November review, one on how the project reads as a case study. Every finding was checked against the
