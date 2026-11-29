@@ -28,10 +28,10 @@ named under Out.
 
 - [x] **Export lock.** Set `gifExporting` and disable PNG and SVG before `await loadGifWriter()`, not
 - [x] **checks.py.** Parse the app's inline scripts, `generator.js` and `SCRIPTS` concatenated in load
-- [ ] **Copy drift.** Tour step 11, the HowTo JSON-LD and `USAGE.md` name the three link modes. The
-- [ ] **Layer B hint.** `buildLayerControls` appends rather than prepends, so "Layer B fills the gaps
-- [ ] **Document type.** Emphasis on the document pages stays at weight 500 with `font-synthesis: none`
-- [ ] **Contrast.** `.tour-chip-dismiss`, `.tab-count`, the light select chevron, `.color-hex-prefix`
+- [x] **Copy drift.** Tour step 11, the HowTo JSON-LD and `USAGE.md` name the three link modes. The
+- [x] **Layer B hint.** `buildLayerControls` appends rather than prepends, so "Layer B fills the gaps
+- [x] **Document type.** Emphasis on the document pages stays at weight 500 with `font-synthesis: none`
+- [x] **Contrast.** `.tour-chip-dismiss`, `.tab-count`, the light select chevron, `.color-hex-prefix`
 - [ ] **Assistive tech.** The 14 tour mockups get `aria-hidden`. A toast clears its text when it hides,
 - [ ] **Bumps and checks.** Every changed file's `?v=` is bumped on every page that asks for it, the
 

@@ -217,7 +217,7 @@
   <link rel="preload" href="generator.js?v=16" as="script" />
 </head>
 <body>
-  <button id="sidebarToggle" class="secondary sidebar-toggle" title="Show settings" aria-pressed="false"><i class="ph ph-list"></i></button>
+  <button id="sidebarToggle" class="secondary sidebar-toggle" title="Show settings" aria-label="Settings" aria-pressed="false"><i class="ph ph-list"></i></button>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <!-- The exploration loop's home below the sheet breakpoint. Empty
@@ -254,7 +254,7 @@
 
     <div class="tutorial-modal-body" id="tutorialSteps">
       <div class="tutorial-step active" data-step="0">
-        <div class="tutorial-demo tutorial-demo-intro">
+        <div class="tutorial-demo tutorial-demo-intro" aria-hidden="true">
           <div class="mini-flow-field">
             <span class="mini-flow-line" style="transform:rotate(-20deg)"></span>
             <span class="mini-flow-line" style="transform:rotate(-5deg)"></span>
@@ -272,7 +272,7 @@
       </div>
 
       <div class="tutorial-step" data-step="1">
-        <div class="tutorial-demo tutorial-demo-random">
+        <div class="tutorial-demo tutorial-demo-random" aria-hidden="true">
           <div class="mini-random-btn"><i class="ph ph-shuffle"></i> Random</div>
           <div class="mini-canvas-swatch"></div>
         </div>
@@ -282,7 +282,7 @@
       </div>
 
       <div class="tutorial-step" data-step="2">
-        <div class="tutorial-demo tutorial-demo-tabs">
+        <div class="tutorial-demo tutorial-demo-tabs" aria-hidden="true">
           <div class="mini-tabs">
             <span class="mini-tab">General</span>
             <span class="mini-tab mini-tab-target">Layer A</span>
@@ -295,7 +295,7 @@
       </div>
 
       <div class="tutorial-step" data-step="3">
-        <div class="tutorial-demo tutorial-demo-drag">
+        <div class="tutorial-demo tutorial-demo-drag" aria-hidden="true">
           <div class="mini-slider-row">
             <span class="mini-slider-label">Flow scale</span>
             <div class="mini-slider-track"><div class="mini-slider-thumb mini-slider-thumb-drag"></div></div>
@@ -307,7 +307,7 @@
       </div>
 
       <div class="tutorial-step" data-step="4">
-        <div class="tutorial-demo tutorial-demo-presets">
+        <div class="tutorial-demo tutorial-demo-presets" aria-hidden="true">
           <div class="mini-tabs">
             <span class="mini-tab">Web</span>
             <span class="mini-tab">Tablet</span>
@@ -320,7 +320,7 @@
       </div>
 
       <div class="tutorial-step" data-step="5">
-        <div class="tutorial-demo tutorial-demo-mask">
+        <div class="tutorial-demo tutorial-demo-mask" aria-hidden="true">
           <div class="mini-mask-preview">
             <span class="mini-mask-shape mini-mask-diamond"></span>
             <span class="mini-mask-shape mini-mask-circle"></span>
@@ -333,7 +333,7 @@
       </div>
 
       <div class="tutorial-step" data-step="6">
-        <div class="tutorial-demo tutorial-demo-lock">
+        <div class="tutorial-demo tutorial-demo-lock" aria-hidden="true">
           <span class="mini-lock-label">Lock from randomization</span>
           <div class="mini-lock-btn">
             <i class="ph ph-lock-open mini-lock-a"></i>
@@ -346,7 +346,7 @@
       </div>
 
       <div class="tutorial-step" data-step="7">
-        <div class="tutorial-demo tutorial-demo-range">
+        <div class="tutorial-demo tutorial-demo-range" aria-hidden="true">
           <div class="mini-range-row">
             <span class="mini-slider-label">Density Range</span>
             <div class="mini-range-track">
@@ -362,7 +362,7 @@
       </div>
 
       <div class="tutorial-step" data-step="8">
-        <div class="tutorial-demo tutorial-demo-explore">
+        <div class="tutorial-demo tutorial-demo-explore" aria-hidden="true">
           <div class="mini-explore-controls">
             <div class="mini-play-btn"><i class="ph ph-play"></i></div>
             <div class="mini-lock-btn tutorial-demo-lock-badge">
@@ -378,7 +378,7 @@
       </div>
 
       <div class="tutorial-step" data-step="9">
-        <div class="tutorial-demo tutorial-demo-undo">
+        <div class="tutorial-demo tutorial-demo-undo" aria-hidden="true">
           <div class="mini-undo-btn"><i class="ph ph-arrow-counter-clockwise"></i></div>
           <div class="mini-canvas-swatch mini-canvas-swatch-b"></div>
         </div>
@@ -388,7 +388,7 @@
       </div>
 
       <div class="tutorial-step" data-step="10">
-        <div class="tutorial-demo tutorial-demo-save">
+        <div class="tutorial-demo tutorial-demo-save" aria-hidden="true">
           <span class="mini-saved-badge">Saved</span>
           <div class="mini-icon-btn mini-icon-btn-save"><i class="ph ph-floppy-disk"></i></div>
         </div>
@@ -398,7 +398,7 @@
       </div>
 
       <div class="tutorial-step" data-step="11">
-        <div class="tutorial-demo tutorial-demo-export">
+        <div class="tutorial-demo tutorial-demo-export" aria-hidden="true">
           <div class="mini-icon-btn mini-icon-btn-export"><i class="ph ph-download-simple"></i></div>
         </div>
         <p class="tutorial-eyebrow">Step 12 of 13</p>
@@ -413,7 +413,7 @@
            Motion field and the artboard sit on screen (and the way the
            Auto-randomize demo above is arranged). -->
       <div class="tutorial-step" data-step="12">
-        <div class="tutorial-demo tutorial-demo-animate">
+        <div class="tutorial-demo tutorial-demo-animate" aria-hidden="true">
           <span class="tutorial-demo-kind" id="tutorialAnimateKind">Drift</span>
           <canvas id="tutorialAnimateCanvas" width="180" height="90"></canvas>
         </div>
@@ -493,7 +493,7 @@
                First in the row so it travels with it into the footer
                strip and stays beside the controls it hides. Hidden
                below the breakpoint, where the sheet does this job. -->
-          <button id="sidebarCollapseBtn" class="secondary icon-btn" title="Hide settings (S)" aria-expanded="true"><i class="ph ph-sidebar-simple"></i></button>
+          <button id="sidebarCollapseBtn" class="secondary icon-btn" title="Hide settings (S)" aria-label="Settings" aria-expanded="true"><i class="ph ph-sidebar-simple"></i></button>
           <button id="undoBtn" class="secondary icon-btn" title="Undo last randomize" data-hold="Hold to undo" disabled><i class="ph ph-arrow-counter-clockwise"></i></button>
           <button id="playBtn" class="secondary icon-btn" title="Auto-randomize (Space)"><i class="ph ph-play"></i></button>
           <button id="randomizeBtn" title="Randomize every unlocked field (R)"><i class="ph ph-shuffle"></i> <span class="btn-label">Random</span></button>
@@ -1052,7 +1052,7 @@
            strip is on screen expanded, in Wide and on a phone, so the
            button never has to move. The script hides it where the
            browser cannot put an element full screen (iPhone Safari). -->
-      <button id="fullscreenBtn" class="secondary icon-btn" title="Full screen (F)" aria-pressed="false"><i class="ph ph-corners-out"></i></button>
+      <button id="fullscreenBtn" class="secondary icon-btn" title="Full screen (F)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-corners-out"></i></button>
     </footer>
     <!-- Filled in as the markup parses rather than by app.js
          below: both labels change the legend's width, and setting them
@@ -1070,7 +1070,7 @@
   <script src="hold.js?v=1"></script>
   <script src="app.js?v=7"></script>
   <script src="picker.js?v=1"></script>
-  <script src="tutorial.js?v=1"></script>
+  <script src="tutorial.js?v=2"></script>
   <!-- Cloudflare Web Analytics: manual snippet, since flield.com is served
        by a Worker's own static-assets pipeline, which the Automatic
        Setup HTML-rewrite injection doesn't reach. -->

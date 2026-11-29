@@ -282,9 +282,14 @@
       stopTutorialAnimate();
       // Back to whatever opened it. The tour chip hides itself on the way
       // in, so its button can't take focus back; the ? button stands in.
-      const back = tutorialReturnFocus && tutorialReturnFocus.isConnected && tutorialReturnFocus.checkVisibility() ? tutorialReturnFocus : tutorialBtn;
+      // That button lives in the sidebar, which is inert in Wide and while
+      // the phone sheet is closed, and focus sent to an inert control
+      // lands on the page itself. So the first that can take it does: the
+      // opener, the ? button, Wide's toggle, the phone's settings button.
+      const canTakeFocus = (el) => el && el !== document.body && el.isConnected && el.checkVisibility() && !el.closest("[inert]");
+      const back = [tutorialReturnFocus, tutorialBtn, document.getElementById("sidebarCollapseBtn"), document.getElementById("sidebarToggle")].find(canTakeFocus);
       tutorialReturnFocus = null;
-      back.focus();
+      if (back) back.focus();
     }
 
     tutorialBtn.addEventListener("click", openTutorial);

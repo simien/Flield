@@ -1413,13 +1413,27 @@
     // from whichever tab is currently open (Lock All, for instance,
     // changes lock icons that could be sitting on a layer tab that
     // isn't the one on screen right now).
+    //
+    // The toast is a polite live region, so it is heard only when its
+    // text changes. Its text is cleared once it has faded, or the same
+    // message a second time changed nothing and went unannounced, and
+    // the last message sat in the page for a screen reader to find. An
+    // error stays up for five seconds rather than two, long enough to
+    // read and act on.
     const toast = document.getElementById("toast");
+    const TOAST_MS = 2000;
+    const TOAST_ERROR_MS = 5000;
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, { error = false } = {}) {
       toast.textContent = message;
       toast.classList.add("visible");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2000);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("visible");
+        // After the 0.2s fade in style.css, so the text does not vanish
+        // from a toast still on screen.
+        toastTimer = setTimeout(() => { toast.textContent = ""; }, 250);
+      }, error ? TOAST_ERROR_MS : TOAST_MS);
     }
 
     document.getElementById("lockAllBtn").addEventListener("click", () => {
@@ -1632,7 +1646,7 @@
       const filename = `${lastOptions.layerA.seed}.png`;
       canvas.toBlob((blob) => {
         if (blob) saveBlob(blob, filename);
-        else showToast("Couldn't make the PNG");
+        else showToast("Couldn't make the PNG", { error: true });
         if (wasPreviewing) syncSeamlessPreview();
       }, "image/png");
     });
@@ -1745,7 +1759,7 @@
         try {
           await loadGifWriter();
         } catch (err) {
-          showToast("Couldn't load the GIF encoder");
+          showToast("Couldn't load the GIF encoder", { error: true });
           return;
         }
         const ctx = canvas.getContext("2d");
@@ -1824,7 +1838,7 @@
         // Whatever it was (a canvas too large to read back, a frame the
         // encoder refused), the button must not be left spinning.
         console.error(err);
-        showToast("Couldn't make the GIF");
+        showToast("Couldn't make the GIF", { error: true });
       } finally {
         gifExporting = false;
         stillExportBtns.forEach((btn) => { btn.disabled = false; });
@@ -1959,7 +1973,7 @@
       btn.addEventListener("click", () => {
         const snapshot = Object.assign(snapshotForSharing(), { savedAt: Date.now() });
         if (!slotStore.write(btn.dataset.slot, JSON.stringify(snapshot))) {
-          showToast("Couldn't save: storage is blocked or full");
+          showToast("Couldn't save: storage is blocked or full", { error: true });
           return;
         }
         refreshPresetUI(btn.dataset.slot);
@@ -2398,7 +2412,7 @@
       // would also hand its held field back on the way out.
       setSidebarOpen(false);
       if (!colorPopover.hidden) closeColorPicker();
-      mainArea.requestFullscreen({ navigationUI: "hide" }).catch(() => showToast("Full screen isn't available here"));
+      mainArea.requestFullscreen({ navigationUI: "hide" }).catch(() => showToast("Full screen isn't available here", { error: true }));
     }
 
     // The pointer hides after two seconds still, so it never sits over
@@ -2620,7 +2634,7 @@
         // A link that cannot be read used to fall through to a random
         // composition without a word, which reads as the link having
         // worked and being someone's odd taste.
-        showToast("Couldn't open that link");
+        showToast("Couldn't open that link", { error: true });
         return false;
       }
     }

@@ -487,7 +487,9 @@
       if (document.hidden) {
         if (rafId !== null) cancelAnimationFrame(rafId);
         rafId = null;
-      } else if (playing && !reduceMotion.matches) {
+      } else if (playing) {
+        // playing is only true under reduced motion when the visitor
+        // pressed Play, so it resumes like any other.
         lastStep = 0;
         rafId = requestAnimationFrame(tick);
       }
