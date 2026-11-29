@@ -279,7 +279,9 @@
           updateScrollFade();
         });
       });
-      panel.prepend(frag);
+      // Appended, so anything the panel's markup already holds (Layer
+      // B's one-line hint) reads first, above the controls it is about.
+      panel.append(frag);
     }
     buildLayerControls(document.getElementById("tab-layerA"), "layerA");
     buildLayerControls(document.getElementById("tab-layerB"), "layerB");
