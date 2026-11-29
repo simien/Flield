@@ -22,12 +22,15 @@ after committing, not before.
 
 The repo is public and every file in it is served from flield.com unless
 `.assetsignore` names it. Reviews, audits, agent session exports,
-handoffs, analytics and drafts go in `local/` (`local/Audits` for
-reviews, `local/Handoffs` for handoffs), which `.gitignore` and
+handoffs, plans, analytics and drafts go in `local/` (`local/Audits` for
+reviews, `local/Handoffs` for handoffs, `local/Plans` for plans and
+`local/Plans/done` once one closes), which `.gitignore` and
 `.assetsignore` both leave out. A session export saved at the root by
 mistake is ignored by its name pattern, but move it rather than relying
-on that. What reaches `docs/plans/` is published, so a plan there names
-no client, account or private host.
+on that. Plans were in `docs/plans/` until 29 November 2026 and left it
+because a plan is a working note: it carries task numbers, private file
+names and the owner's calls, which GitHub would publish. The three that
+were there remain in the public history, which holds nothing sensitive.
 
 ## Cache busting is load-bearing
 
