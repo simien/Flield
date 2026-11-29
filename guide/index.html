@@ -195,11 +195,11 @@
         <tbody>
           <tr>
             <td><strong>General</strong></td>
-            <td>Canvas width and height, with Web, Tablet, Mobile and Tile presets. A preset's chip stays lit while the values still match it. Then background color, grid resolution (block size) and shape mask. Then an Animation section holding Motion and its Speed slider, the Auto-randomize interval, and three save slots</td>
+            <td>Canvas width and height, with Web, Tablet, Mobile and Tile presets. A preset's chip stays lit while the values still match it. Then background color, grid resolution (block size) and shape mask. Then an Animation section holding Motion, with Speed, Depth, Direction and Collide under it once a motion is set, then the Auto-randomize interval and three save slots</td>
           </tr>
           <tr>
             <td><strong>Layer A</strong> / <strong>Layer B</strong></td>
-            <td>That layer's seed, color, palette range, density range, flow field (including its texture), symmetry mode, and smoothing</td>
+            <td>That layer's seed, color, palette range, base density and density range, flow field (including its texture and the layer's own Motion), symmetry mode, and smoothing</td>
           </tr>
         </tbody>
       </table>
@@ -411,7 +411,7 @@
 
     <h3>Wind</h3>
     <p>Weather passing over a standing field. The broad shapes hold their ground while a second, much broader noise field bends where they are sampled. That gust rises and settles once per cycle, and the fine detail streams through along the flow direction.</p>
-    <p>Wind used to slide the whole field the way Drift does, with the gust on top, and at a glance the two were the same thing. Now Drift is the field moving and Wind is the weather moving over it. The gust starts and ends at nothing, so the cycle opens and closes on the same frame.</p>
+    <p>Drift is the field moving, and Wind is the weather moving over it. The gust starts and ends at nothing, so the cycle opens and closes on the same frame.</p>
     <figure class="shot">
       <div class="clip-frame">
         <img src="../examples/wind-poster.webp" data-clip="../examples/wind.gif" width="1200" height="630" loading="lazy" decoding="async"

@@ -192,12 +192,12 @@
       {
         "@type": "HowToStep",
         "name": "Export a PNG, SVG, or GIF",
-        "text": "PNG and SVG save the still. A GIF starts from what is on screen and records one pass by default. Ask for more and the passes after the first are the sequence Auto-randomize would generate, each held for the Reroll every interval. A whole export is capped at 240 frames, and at a lower count on a large canvas. A long one trades smoothness rather than size."
+        "text": "PNG and SVG save the still. A GIF starts from what is on screen and records one pass by default. Ask for more and the passes after the first are the sequence Auto-randomize would generate, each held for the Reroll every interval. A Motion playing with Auto-randomize off has nothing to change between passes, so it records one. A whole export is capped at 240 frames, and at a lower count on a large canvas. A long one trades smoothness rather than size."
       },
       {
         "@type": "HowToStep",
         "name": "Animate it",
-        "text": "Motion, in the General tab, moves the composition instead of replacing it. Loop, Drift, Wind, Pulse, Ripple, and Tide each hold every setting and run one cycle that lands back on its first frame, with no cut. Pick one and the canvas plays it straight away. A cycle lasts as long as the Speed slider under it says, and a GIF records what you are watching."
+        "text": "Motion, in the General tab, moves the composition instead of replacing it. Loop, Drift, Wind, Pulse, Ripple, and Tide each hold every setting and run one cycle that lands back on its first frame, with no cut. Pick one and the canvas plays it straight away. A cycle lasts as long as the Speed slider under it says, Depth sets how far it goes and Direction which way it runs, and Collide makes the layers push on each other. Each layer tab has a Motion of its own, which follows General until you change it. A GIF records what you are watching."
       }
     ]
   }
@@ -403,7 +403,7 @@
         </div>
         <p class="tutorial-eyebrow">Step 12 of 13</p>
         <h3>Export PNG, SVG, or GIF</h3>
-        <p>PNG and SVG save the still. A GIF starts from what is on screen and records one pass by default. Ask for more and each pass after the first is what <span class="ui-ref">Auto-randomize</span> would have generated next.</p>
+        <p>PNG and SVG save the still. A GIF starts from what is on screen and records one pass by default. Ask for more and each pass after the first is what <span class="ui-ref">Auto-randomize</span> would have generated next. A <span class="ui-ref">Motion</span> playing with Auto-randomize off has nothing to change between passes, so it records one.</p>
       </div>
 
       <!-- A second live canvas (see startTutorialAnimate): one cycle of
@@ -419,7 +419,7 @@
         </div>
         <p class="tutorial-eyebrow">Step 13 of 13</p>
         <h3>Animate it</h3>
-        <p><span class="ui-ref">Motion</span>, in the General tab, moves the composition instead of replacing it. <span class="ui-ref">Loop</span>, <span class="ui-ref">Drift</span>, <span class="ui-ref">Wind</span>, <span class="ui-ref">Pulse</span>, <span class="ui-ref">Ripple</span>, and <span class="ui-ref">Tide</span> each hold every setting and run one cycle that lands back on its first frame, with no cut. <span class="ui-ref">Speed</span>, under it, sets how long a cycle takes.</p>
+        <p><span class="ui-ref">Motion</span>, in the General tab, moves the composition instead of replacing it. <span class="ui-ref">Loop</span>, <span class="ui-ref">Drift</span>, <span class="ui-ref">Wind</span>, <span class="ui-ref">Pulse</span>, <span class="ui-ref">Ripple</span>, and <span class="ui-ref">Tide</span> each hold every setting and run one cycle that lands back on its first frame, with no cut. <span class="ui-ref">Speed</span>, under it, sets how long a cycle takes, <span class="ui-ref">Depth</span> how far it goes, and <span class="ui-ref">Direction</span> which way it runs. <span class="ui-ref">Collide</span> makes the layers push on each other. Each layer tab has a <span class="ui-ref">Motion</span> of its own, which follows General until you change it.</p>
       </div>
     </div>
 
@@ -801,7 +801,7 @@
           <i class="ph ph-caret-down"></i>
         </button>
         <div class="palette-content" hidden>
-          <p class="hint">Keeps randomized density off 0 and 1.</p>
+          <p class="hint">Where a randomized density may land.</p>
           <div class="field">
             <label>Density min <span class="l-densityMinVal field-value"></span></label>
             <input type="range" class="l-densityMin" min="0" max="1" step="0.01" />
@@ -836,7 +836,7 @@
            it plays. -->
       <div class="field">
         <label>Motion</label>
-        <p class="hint">Its own motion, until General changes.</p>
+        <p class="hint">Its own motion, until General picks one.</p>
         <select class="l-motion">
           <option value="same" selected>Same as General</option>
           <option value="none">None (still)</option>

@@ -17,7 +17,7 @@ The guide covers:
 - **Saving and sharing.** Browser slots against shareable links, and the menu that sets whether a link opens as it is, waits for Play, or offers Auto-randomize.
 - **Keyboard shortcuts.** R, Space, Undo, S, which hides the settings so the canvas fills the window, and F for full screen.
 - **Exploring with Auto-randomize.** Locking down an art direction, then letting the rest drift.
-- **Motion.** Loop, Drift, Wind, Pulse, Ripple, and Tide, each with an example clip, and the Speed slider that sets a cycle, kept apart from the Auto-randomize interval.
+- **Motion.** Loop, Drift, Wind, Pulse, Ripple, and Tide, each with an example clip, and the Speed slider that sets a cycle, kept apart from the Auto-randomize interval. Then Depth, Direction and Collide, and the Motion each layer can run on its own.
 - **Palette Range and Density Range.** Constraining how far a randomized value can wander.
 - **Rights to what you export.** The images are yours to use commercially. The code's own license is a separate matter.
 
