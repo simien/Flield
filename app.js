@@ -2226,7 +2226,7 @@
     barExportBtn.addEventListener("click", () => showSheetPanel("export"));
 
     // Whichever setting was last reached for gets held above the bar
-    // once the sheet is closed, so it can be dialled in against the
+    // once the sheet is closed, so it can be dialed in against the
     // artwork at full size. The field itself moves, the way the
     // exploration row moves into the bar, so every listener bound to it
     // still applies and no id is duplicated; lastFieldHome is what puts

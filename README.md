@@ -127,7 +127,7 @@ walkthrough is built into the app, behind the **?** button.
 - A thirteen-step tutorial with a live example at every step
 - Keyboard shortcuts for the exploration loop: `R`, `Space`, `Cmd/Ctrl+Z`, `S` to hide the settings so the canvas fills the window, and `F` for full screen
 - Dark by default, light on a toggle, remembered across visits
-- A favicon regenerated on each load in the same three colors as the canvas
+- A favicon that draws the Flield mark in the composition's three colors, redrawn whenever a color changes
 - No dependencies: no library, no build step, and it keeps working offline. The one outside request is Cloudflare's analytics beacon, which nothing in the app waits on
 
 ## Further reading
@@ -157,8 +157,8 @@ The guide is served alongside it at `http://localhost:8080/guide/`.
 
 ## How it works
 
-Each layer's shape comes from a seeded value noise field, a small
-Perlin-style implementation in `generator.js`, rotated and stretched into a
+Each layer's shape comes from a seeded gradient noise field, a small
+Perlin implementation in `generator.js`, rotated and stretched into a
 directional flow rather than isolated static.
 
 That field biases each cell's fill probability instead of switching cells on
@@ -197,6 +197,11 @@ a paid product or service needs a separate commercial license, so open a
 **The images you make with it are yours.** Use them anywhere, commercially
 included, with no attribution required. The license covers this repository's
 source code, not the artwork the tool produces.
+
+**The fonts** in `fonts/` are [Silkscreen](https://github.com/googlefonts/silkscreen), by The
+Silkscreen Project Authors, and [Geist Mono](https://github.com/vercel/geist-font), by The Geist
+Project Authors, each under the SIL Open Font License 1.1. Each license sits beside its font as
+`OFL-silkscreen.txt` and `OFL-geist-mono.txt`.
 
 **The icons** are path data from [Phosphor Icons](https://github.com/phosphor-icons/core),
 inlined in the pages' scripts, under Phosphor's MIT license:

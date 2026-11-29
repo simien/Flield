@@ -56,7 +56,7 @@
     "inLanguage": "en",
     "image": "https://flield.com/screenshot.png?v=9",
     "datePublished": "2026-09-13",
-    "dateModified": "2026-11-26",
+    "dateModified": "2026-11-29",
     "proficiencyLevel": "Beginner",
     "author": {
       "@type": "Person",
@@ -263,7 +263,7 @@
 
     <p>The usual way to loop a recording is to trim until the ends nearly agree, then crossfade over what is left. That works, and for a lot of footage it is the only option. The seam does not go away though. It gets softened.</p>
 
-    <p>Nothing is trimmed here. The motion is a parameter, not a recording. Every frame comes from a phase value between 0 and 1, and each kind of movement is built from something that repeats over that phase. A point travelling a circle. A lattice that wraps at a fixed interval. A sine wave.</p>
+    <p>Nothing is trimmed here. The motion is a parameter, not a recording. Every frame comes from a phase value between 0 and 1, and each kind of movement is built from something that repeats over that phase. A point traveling a circle. A lattice that wraps at a fixed interval. A sine wave.</p>
 
     <p>When phase reaches 1 the inputs are identical to phase 0, so the frames are identical too. The loop is not matched. It is guaranteed.</p>
 
@@ -327,7 +327,7 @@
     <p>All four attributes are load-bearing. Without <code>muted</code> and <code>playsinline</code>, mobile browsers refuse to autoplay or take the video fullscreen. The <code>poster</code> covers the gap before the first frame decodes. It is also what someone sees if their browser or their data saver declines to play video at all.</p>
 
     <div class="note">
-      <p>Respect <code>prefers-reduced-motion</code>. A moving background is decoration, and for some people it is a genuine problem rather than a preference. Flield honours it too: a link carrying a motion opens still rather than playing itself. Serve the poster frame instead, which the exports here make easy: a still PNG of the same composition is one more export from the same settings.</p>
+      <p>Respect <code>prefers-reduced-motion</code>. A moving background is decoration, and for some people it is a genuine problem rather than a preference. Flield honors it too: a link carrying a motion opens still rather than playing itself. Serve the poster frame instead, which the exports here make easy: a still PNG of the same composition is one more export from the same settings.</p>
     </div>
 
     <h2 id="roadmap">Why there is no MP4 export yet</h2>
@@ -336,7 +336,7 @@
 
     <p>That rules out the usual answer, which is to ship a WebAssembly build of FFmpeg. Tens of megabytes for one more format is not a trade this tool should make.</p>
 
-    <p>The viable route is the browser's own <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API" target="_blank" rel="noopener">WebCodecs API</a>. It encodes frames natively, and a small multiplexer wraps them into a file. That keeps the addition to one more vendored script, about the size of the GIF encoder already here.</p>
+    <p>The viable route is the browser's own <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API" target="_blank" rel="noopener">WebCodecs API</a>. It encodes frames natively, and a small multiplexer wraps them into a file. That keeps the addition to one small script, about the size of the project's own GIF encoder.</p>
 
     <p>It also gives exact control over every frame. A frame duration that is even slightly off is the one thing that would break a loop which is otherwise guaranteed.</p>
 
