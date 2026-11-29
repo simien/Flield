@@ -4,6 +4,11 @@
 # Scratch space for local assets, drafts, and other files not meant for the repo
 local/
 
+# An agent's session export (OpenCode names one <title>---<timestamp>.json)
+# lands in the folder the agent ran in. It is a private transcript; file it
+# under local/Audits instead.
+*---20??-??-??t*.json
+
 # Byproduct of running .github/scripts/checks.py locally, which
 # CONTRIBUTING.md asks contributors to do
 __pycache__/

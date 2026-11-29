@@ -18,6 +18,17 @@ python3 .github/scripts/checks.py origin/main  # adds the cache-bust check
 Same script CI runs. The cache-bust check compares committed state, so run it
 after committing, not before.
 
+## Reviews and working notes stay in `local/`
+
+The repo is public and every file in it is served from flield.com unless
+`.assetsignore` names it. Reviews, audits, agent session exports,
+handoffs, analytics and drafts go in `local/` (`local/Audits` for
+reviews, `local/Handoffs` for handoffs), which `.gitignore` and
+`.assetsignore` both leave out. A session export saved at the root by
+mistake is ignored by its name pattern, but move it rather than relying
+on that. What reaches `docs/plans/` is published, so a plan there names
+no client, account or private host.
+
 ## Cache busting is load-bearing
 
 Every page requests the project's own evolving files with a `?v=N` query:

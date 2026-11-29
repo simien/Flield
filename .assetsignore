@@ -22,6 +22,7 @@ wrangler.jsonc
 # exports, plans, drafts) and an editor's settings as static assets.
 # Keep this list in step with .gitignore.
 local
+*---20??-??-??t*.json
 .claude
 __pycache__
 .DS_Store
