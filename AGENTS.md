@@ -524,7 +524,12 @@ Four things about it are invisible until they cost a cycle:
   task froze the tab. `gifExporting` holds still draws and the preview
   off for the length of it, Auto-randomize is paused and resumed, PNG
   and SVG are disabled because both read the canvas, and the size and
-  the motion are read once at the start. A draw that ignores the flag
+  the motion are read once at the start. The flag goes up before the
+  encoder loads, since that wait is live too, and while it is up R,
+  Random, Space, Undo, a slot load and `startAutoplay` do nothing; the
+  export's own passes call `performRandomize(false)` and still run.
+  Until 29 November 2026 it went up after the load, and an R pressed
+  in that wait changed every frame of the file. A draw that ignores the flag
   cannot get into the file, since each frame is drawn and read back in
   one task, but it will flash on the canvas. The timer is `setTimeout`
   on purpose: a hidden tab stops delivering animation frames and the
@@ -628,6 +633,18 @@ changes its hash, and the browser refuses the old one: the page serves 200 with
 nothing running. `checks.py` names the hash to add and the stale one to
 drop, and the deploy runs `checks.py`, so a missed update stops the
 deploy rather than the site. Copy the hash it prints into `script-src`.
+
+## The brand is type and logo, never the interface's colors
+
+The Citrus palette (lime and green on near-black) belongs to the mark,
+the logotype and marketing images such as the social card. The app and
+the document pages stay neutral zinc on purpose: product colors would
+pull on what someone is making, so none sit beside the artwork (owner,
+29 November 2026). Silkscreen and Geist Mono carry the brand instead,
+and the app's controls keep the system sans for the one-line hint
+budget. A review that finds no Citrus in the UI has found the rule
+working, not a gap. The tutorial's demo swatches stand in for user art
+and are not brand colors either.
 
 ## Some of the site lives in accounts, not in the repo
 

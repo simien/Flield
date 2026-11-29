@@ -806,6 +806,13 @@
       drawComposition(prepareRender());
     }
 
+    // A file is made from the canvas and lastOptions, so a frame still
+    // waiting from a slider is drawn first: without this a PNG saved in
+    // the frame after a drag was the picture before it.
+    function flushRender() {
+      if (renderFrame) render();
+    }
+
     function scheduleRender() {
       pendingOptions = prepareRender();
       if (renderFrame) return;
@@ -1327,7 +1334,11 @@
 
     // record=false for the passes inside a GIF export, which records
     // its own single entry before the run starts.
+    // A reroll asked for while a GIF records (Random, R) does nothing:
+    // the export is reading the controls between its frames. Its own
+    // passes are the ones with record=false, and they still run.
     function performRandomize(record = true) {
+      if (record && gifExporting) return;
       if (record) recordUndoState();
 
       // Background first, so each layer's color can be steered clear of
@@ -1366,6 +1377,7 @@
     document.getElementById("randomizeBtn").addEventListener("click", () => performRandomize());
 
     undoBtn.addEventListener("click", () => {
+      if (gifExporting) return;
       const previous = undoHistory.pop();
       if (!previous) return;
       // Undo takes back a reroll, so it puts back what a pass rerolls
@@ -1534,6 +1546,7 @@
     });
 
     function startAutoplay(immediate = true) {
+      if (gifExporting) return;
       playOffer.hidden = true;
       if (immediate) performRandomize();
       scheduleReroll(true);
@@ -1577,6 +1590,7 @@
     const playOffer = document.getElementById("playOffer");
     let playOfferKind = null;
     document.getElementById("playOfferStartBtn").addEventListener("click", () => {
+      if (gifExporting) return;
       syncSeamlessPreview();
       if (playOfferKind === "reroll") startAutoplay(!currentMotion());
       playOffer.hidden = true;
@@ -1610,6 +1624,7 @@
     // main thread. The preview is picked up once the file is in hand,
     // so nothing draws over the still while it is being read.
     document.getElementById("downloadPng").addEventListener("click", () => {
+      flushRender();
       const wasPreviewing = seamlessPreview.active;
       stopSeamlessPreview();
       const filename = `${lastOptions.layerA.seed}.png`;
@@ -1621,6 +1636,7 @@
     });
 
     document.getElementById("downloadSvg").addEventListener("click", () => {
+      flushRender();
       const wasPreviewing = seamlessPreview.active;
       stopSeamlessPreview();
       const svg = gridToSVG({
@@ -1694,6 +1710,7 @@
       // Auto-randomize is running, and the first frame is the
       // composition on screen now, not the one a reroll would bring
       // while the encoder loads.
+      flushRender();
       const plan = exportPlan();
       const kind = plan.kind;
       const frames = plan.frames;
@@ -1706,6 +1723,15 @@
 
       stopSeamlessPreview();
       if (wasAutoplaying) stopAutoplay();
+      // The lock goes on before the encoder loads, not after. The load
+      // is a wait the page is live through, and an R or a Space pressed
+      // in it used to change the composition the export then read as
+      // its first. So is the first composition, read here for the same
+      // reason; the size and the motion are read once (see below).
+      gifExporting = true;
+      stillExportBtns.forEach((btn) => { btn.disabled = true; });
+      const first = readOptions();
+      const loopMode = generalMotion() || "none";
       downloadGifBtn.disabled = true;
       downloadGifBtn.setAttribute("aria-busy", "true");
       // A spinner while the wait has no length: the encoder loading,
@@ -1729,7 +1755,10 @@
           // export lands on the composition you exported from. A lone
           // pass is that composition and nothing else, so it makes no
           // entry at all. A handful of frames at most, so nothing is
-          // held and nothing counts up.
+          // held and nothing counts up. The lock comes off for them: each
+          // reroll has to draw, and the loop runs in one task, so nothing
+          // pressed can land between its frames.
+          gifExporting = false;
           const writer = createGifWriter(canvas.width, canvas.height);
           if (plan.beats > 1) recordUndoState();
           for (let i = 0; i < plan.beats; i++) {
@@ -1761,8 +1790,7 @@
         // change either, but the page is live between frames, and a
         // width typed halfway through would otherwise arrive in the
         // next pass as a frame the file has no room for.
-        gifExporting = true;
-        stillExportBtns.forEach((btn) => { btn.disabled = true; });
+        //
         // From here the wait has a length, so the spinner gives way to
         // a count, and the count is the only thing in the button. It
         // used to sit beside the spinner, where "100%" is wider than
@@ -1773,8 +1801,6 @@
         // now and the row stays as it is at rest.
         downloadGifBtn.style.minWidth = `${downloadGifBtn.getBoundingClientRect().width}px`;
         downloadGifBtn.textContent = "0%";
-        const first = readOptions();
-        const loopMode = generalMotion() || "none";
         const writer = createGifWriter(first.width, first.height);
         const total = plan.beats * frames;
         if (plan.beats > 1) recordUndoState();
@@ -1941,6 +1967,7 @@
 
     document.querySelectorAll(".preset-load-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (gifExporting) return;
         const data = slotStore.read(btn.dataset.slot);
         if (!data) return;
         applySnapshot(upgradeState(data));
@@ -2508,7 +2535,9 @@
         e.preventDefault();
         toggleFullscreen();
       } else if (e.key.toLowerCase() === "s") {
-        if (inField || narrowLayout.matches) return;
+        // Wide is the sidebar's state, and in full screen there is no
+        // sidebar to see change; a GIF recording keeps the layout still.
+        if (inField || narrowLayout.matches || isFullscreen() || gifExporting) return;
         e.preventDefault();
         setWide(!wideOn());
       } else if (e.key === " ") {
