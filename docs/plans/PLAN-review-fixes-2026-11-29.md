@@ -1,6 +1,7 @@
 # Fix what the 29 November reviews found
 
-Status: approved by the owner 29 November 2026; all eight steps committed on 29 November, in review
+Status: approved by the owner 29 November 2026; the first eight steps committed on 29 November, in review
+as pull request 19. Step 9 (#2248's copy, approved the same day) committed on `fix/motion-copy`, stacked on it
 
 Two second-opinion reviews ran on 29 November 2026 against `2a77698`: one on the code since the
 25 November review, one on how the project reads as a case study. Every finding was checked against the
@@ -34,6 +35,7 @@ named under Out.
 - [x] **Contrast.** `.tour-chip-dismiss`, `.tab-count`, the light select chevron, `.color-hex-prefix`
 - [x] **Assistive tech.** The 14 tour mockups get `aria-hidden`. A toast clears its text when it hides,
 - [x] **Bumps and checks.** Every changed file's `?v=` is bumped on every page that asks for it, the
+- [x] **Motion copy.** The guide's Tabs table names Depth, Direction and Collide under General, and Base density and Motion on each layer. Tour step 12 and its HowTo JSON-LD say extra passes reroll only while Auto-randomize runs, and Motion alone records one. Tour step 13, its JSON-LD and USAGE.md name Depth, Direction, Collide and each layer's Motion. The Density Range hint stops claiming 0, the layer Motion hint says General None leaves it running, and the guide's Wind paragraph drops "used to". HTML and Markdown only, so no ?v= moves; checks.py origin/main and the four suites pass.
 
 <!-- /memex:checklist -->
 
