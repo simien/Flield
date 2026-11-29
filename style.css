@@ -111,9 +111,14 @@
      needs instead, and the fill stays quiet: filled reads as solid,
      empty as outlined. 3.22:1 on the dark panel. */
   --track-edge: #63636b;
-  /* The padlock on a lock that is off. 4.83:1 on the dark input; light
-     sets its own below. */
-  --lock-idle: var(--text-subtle);
+  /* A quiet icon that still has to read as a control: the padlock on a
+     lock that is off, a tab's lock count, the tour chip's dismiss. 4.83:1
+     on the dark input, 3.08:1 on a dark tab; light sets its own below. */
+  --icon-idle: var(--text-subtle);
+  /* Text on --well-deep, the picker's value row, which sits below the
+     page in both themes and so is the hardest ground muted text meets.
+     7.95:1 here; light names its own below. */
+  --text-on-deep: var(--text-muted);
   --ring: #71717a;
   /* shadcn's scale: 10px base, controls two steps down, cards and the
      modal one step up. */
@@ -150,8 +155,11 @@
   --text-on-bg: #68686f;
   /* 3.51:1 on the #fafafa panel. */
   --track-edge: #85858d;
-  /* Subtle on the white input was 2.56:1; muted is 4.83. */
-  --lock-idle: var(--text-muted);
+  /* Subtle on the white input was 2.56:1; muted is 4.83, and 4.36 on the
+     tab row. */
+  --icon-idle: var(--text-muted);
+  /* Muted on #e4e4e7 is 3.81:1. Zinc 600 is 6.09. */
+  --text-on-deep: #52525b;
   --primary: #18181b;
   --primary-fg: #fafafa;
   --ring: #a1a1aa;
@@ -619,7 +627,7 @@ input[type="range"]:focus-visible {
 
 .tour-chip-dismiss {
   min-width: 26px;
-  color: var(--text-subtle);
+  color: var(--icon-idle);
 }
 
 @media (hover: hover) {
@@ -861,14 +869,15 @@ input[type="range"]:focus-visible {
 
 /* Per-tab lock indicator (see updateLockCounts in index.html): one
    small padlock trailing the tab's name, outline when some of that
-   tab's fields are locked and solid when all are, in the subtle text
-   color so it reads as an annotation rather than part of the label.
+   tab's fields are locked and solid when all are, in --icon-idle so it
+   reads as an annotation rather than part of the label and still clears
+   3:1 in both themes.
    The count itself is in the tab's tooltip. Collapses to nothing when
    the tab has no locks. */
 .tab-count {
   display: inline-flex;
   align-items: center;
-  color: var(--text-subtle);
+  color: var(--icon-idle);
 }
 
 .tab-count:empty {
@@ -1225,7 +1234,8 @@ input[type="range"]:focus-visible {
 
 :root[data-theme="light"] .field select,
 :root[data-theme="light"] .split-btn-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  /* Zinc 500, 4.83:1 on the white input; Zinc 400 was 2.56. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
 }
 
 .slider-wrap {
@@ -1289,7 +1299,7 @@ input[type="range"]:focus-visible {
   width: 32px;
   height: 32px;
   background: var(--input);
-  color: var(--lock-idle);
+  color: var(--icon-idle);
   border: 1px solid var(--input-border);
 }
 
@@ -1503,7 +1513,7 @@ input[type="range"]:focus-visible {
 
 .color-hex-prefix {
   font-size: 13px;
-  color: var(--text-subtle);
+  color: var(--text-on-deep);
 }
 
 .color-hex-input {
@@ -1534,7 +1544,7 @@ input[type="range"]:focus-visible {
   justify-content: center;
   gap: var(--space-1);
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-on-deep);
 }
 
 .color-channel input {

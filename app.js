@@ -279,7 +279,9 @@
           updateScrollFade();
         });
       });
-      panel.prepend(frag);
+      // Appended, so anything the panel's markup already holds (Layer
+      // B's one-line hint) reads first, above the controls it is about.
+      panel.append(frag);
     }
     buildLayerControls(document.getElementById("tab-layerA"), "layerA");
     buildLayerControls(document.getElementById("tab-layerB"), "layerB");
@@ -806,6 +808,13 @@
       drawComposition(prepareRender());
     }
 
+    // A file is made from the canvas and lastOptions, so a frame still
+    // waiting from a slider is drawn first: without this a PNG saved in
+    // the frame after a drag was the picture before it.
+    function flushRender() {
+      if (renderFrame) render();
+    }
+
     function scheduleRender() {
       pendingOptions = prepareRender();
       if (renderFrame) return;
@@ -1327,7 +1336,11 @@
 
     // record=false for the passes inside a GIF export, which records
     // its own single entry before the run starts.
+    // A reroll asked for while a GIF records (Random, R) does nothing:
+    // the export is reading the controls between its frames. Its own
+    // passes are the ones with record=false, and they still run.
     function performRandomize(record = true) {
+      if (record && gifExporting) return;
       if (record) recordUndoState();
 
       // Background first, so each layer's color can be steered clear of
@@ -1366,6 +1379,7 @@
     document.getElementById("randomizeBtn").addEventListener("click", () => performRandomize());
 
     undoBtn.addEventListener("click", () => {
+      if (gifExporting) return;
       const previous = undoHistory.pop();
       if (!previous) return;
       // Undo takes back a reroll, so it puts back what a pass rerolls
@@ -1399,13 +1413,27 @@
     // from whichever tab is currently open (Lock All, for instance,
     // changes lock icons that could be sitting on a layer tab that
     // isn't the one on screen right now).
+    //
+    // The toast is a polite live region, so it is heard only when its
+    // text changes. Its text is cleared once it has faded, or the same
+    // message a second time changed nothing and went unannounced, and
+    // the last message sat in the page for a screen reader to find. An
+    // error stays up for five seconds rather than two, long enough to
+    // read and act on.
     const toast = document.getElementById("toast");
+    const TOAST_MS = 2000;
+    const TOAST_ERROR_MS = 5000;
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, { error = false } = {}) {
       toast.textContent = message;
       toast.classList.add("visible");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2000);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("visible");
+        // After the 0.2s fade in style.css, so the text does not vanish
+        // from a toast still on screen.
+        toastTimer = setTimeout(() => { toast.textContent = ""; }, 250);
+      }, error ? TOAST_ERROR_MS : TOAST_MS);
     }
 
     document.getElementById("lockAllBtn").addEventListener("click", () => {
@@ -1534,6 +1562,7 @@
     });
 
     function startAutoplay(immediate = true) {
+      if (gifExporting) return;
       playOffer.hidden = true;
       if (immediate) performRandomize();
       scheduleReroll(true);
@@ -1577,6 +1606,7 @@
     const playOffer = document.getElementById("playOffer");
     let playOfferKind = null;
     document.getElementById("playOfferStartBtn").addEventListener("click", () => {
+      if (gifExporting) return;
       syncSeamlessPreview();
       if (playOfferKind === "reroll") startAutoplay(!currentMotion());
       playOffer.hidden = true;
@@ -1610,17 +1640,19 @@
     // main thread. The preview is picked up once the file is in hand,
     // so nothing draws over the still while it is being read.
     document.getElementById("downloadPng").addEventListener("click", () => {
+      flushRender();
       const wasPreviewing = seamlessPreview.active;
       stopSeamlessPreview();
       const filename = `${lastOptions.layerA.seed}.png`;
       canvas.toBlob((blob) => {
         if (blob) saveBlob(blob, filename);
-        else showToast("Couldn't make the PNG");
+        else showToast("Couldn't make the PNG", { error: true });
         if (wasPreviewing) syncSeamlessPreview();
       }, "image/png");
     });
 
     document.getElementById("downloadSvg").addEventListener("click", () => {
+      flushRender();
       const wasPreviewing = seamlessPreview.active;
       stopSeamlessPreview();
       const svg = gridToSVG({
@@ -1694,6 +1726,7 @@
       // Auto-randomize is running, and the first frame is the
       // composition on screen now, not the one a reroll would bring
       // while the encoder loads.
+      flushRender();
       const plan = exportPlan();
       const kind = plan.kind;
       const frames = plan.frames;
@@ -1706,6 +1739,15 @@
 
       stopSeamlessPreview();
       if (wasAutoplaying) stopAutoplay();
+      // The lock goes on before the encoder loads, not after. The load
+      // is a wait the page is live through, and an R or a Space pressed
+      // in it used to change the composition the export then read as
+      // its first. So is the first composition, read here for the same
+      // reason; the size and the motion are read once (see below).
+      gifExporting = true;
+      stillExportBtns.forEach((btn) => { btn.disabled = true; });
+      const first = readOptions();
+      const loopMode = generalMotion() || "none";
       downloadGifBtn.disabled = true;
       downloadGifBtn.setAttribute("aria-busy", "true");
       // A spinner while the wait has no length: the encoder loading,
@@ -1717,7 +1759,7 @@
         try {
           await loadGifWriter();
         } catch (err) {
-          showToast("Couldn't load the GIF encoder");
+          showToast("Couldn't load the GIF encoder", { error: true });
           return;
         }
         const ctx = canvas.getContext("2d");
@@ -1729,7 +1771,10 @@
           // export lands on the composition you exported from. A lone
           // pass is that composition and nothing else, so it makes no
           // entry at all. A handful of frames at most, so nothing is
-          // held and nothing counts up.
+          // held and nothing counts up. The lock comes off for them: each
+          // reroll has to draw, and the loop runs in one task, so nothing
+          // pressed can land between its frames.
+          gifExporting = false;
           const writer = createGifWriter(canvas.width, canvas.height);
           if (plan.beats > 1) recordUndoState();
           for (let i = 0; i < plan.beats; i++) {
@@ -1761,8 +1806,7 @@
         // change either, but the page is live between frames, and a
         // width typed halfway through would otherwise arrive in the
         // next pass as a frame the file has no room for.
-        gifExporting = true;
-        stillExportBtns.forEach((btn) => { btn.disabled = true; });
+        //
         // From here the wait has a length, so the spinner gives way to
         // a count, and the count is the only thing in the button. It
         // used to sit beside the spinner, where "100%" is wider than
@@ -1773,8 +1817,6 @@
         // now and the row stays as it is at rest.
         downloadGifBtn.style.minWidth = `${downloadGifBtn.getBoundingClientRect().width}px`;
         downloadGifBtn.textContent = "0%";
-        const first = readOptions();
-        const loopMode = generalMotion() || "none";
         const writer = createGifWriter(first.width, first.height);
         const total = plan.beats * frames;
         if (plan.beats > 1) recordUndoState();
@@ -1796,7 +1838,7 @@
         // Whatever it was (a canvas too large to read back, a frame the
         // encoder refused), the button must not be left spinning.
         console.error(err);
-        showToast("Couldn't make the GIF");
+        showToast("Couldn't make the GIF", { error: true });
       } finally {
         gifExporting = false;
         stillExportBtns.forEach((btn) => { btn.disabled = false; });
@@ -1931,7 +1973,7 @@
       btn.addEventListener("click", () => {
         const snapshot = Object.assign(snapshotForSharing(), { savedAt: Date.now() });
         if (!slotStore.write(btn.dataset.slot, JSON.stringify(snapshot))) {
-          showToast("Couldn't save: storage is blocked or full");
+          showToast("Couldn't save: storage is blocked or full", { error: true });
           return;
         }
         refreshPresetUI(btn.dataset.slot);
@@ -1941,6 +1983,7 @@
 
     document.querySelectorAll(".preset-load-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (gifExporting) return;
         const data = slotStore.read(btn.dataset.slot);
         if (!data) return;
         applySnapshot(upgradeState(data));
@@ -2199,7 +2242,7 @@
     barExportBtn.addEventListener("click", () => showSheetPanel("export"));
 
     // Whichever setting was last reached for gets held above the bar
-    // once the sheet is closed, so it can be dialled in against the
+    // once the sheet is closed, so it can be dialed in against the
     // artwork at full size. The field itself moves, the way the
     // exploration row moves into the bar, so every listener bound to it
     // still applies and no id is duplicated; lastFieldHome is what puts
@@ -2369,7 +2412,7 @@
       // would also hand its held field back on the way out.
       setSidebarOpen(false);
       if (!colorPopover.hidden) closeColorPicker();
-      mainArea.requestFullscreen({ navigationUI: "hide" }).catch(() => showToast("Full screen isn't available here"));
+      mainArea.requestFullscreen({ navigationUI: "hide" }).catch(() => showToast("Full screen isn't available here", { error: true }));
     }
 
     // The pointer hides after two seconds still, so it never sits over
@@ -2508,7 +2551,9 @@
         e.preventDefault();
         toggleFullscreen();
       } else if (e.key.toLowerCase() === "s") {
-        if (inField || narrowLayout.matches) return;
+        // Wide is the sidebar's state, and in full screen there is no
+        // sidebar to see change; a GIF recording keeps the layout still.
+        if (inField || narrowLayout.matches || isFullscreen() || gifExporting) return;
         e.preventDefault();
         setWide(!wideOn());
       } else if (e.key === " ") {
@@ -2589,7 +2634,7 @@
         // A link that cannot be read used to fall through to a random
         // composition without a word, which reads as the link having
         // worked and being someone's odd taste.
-        showToast("Couldn't open that link");
+        showToast("Couldn't open that link", { error: true });
         return false;
       }
     }

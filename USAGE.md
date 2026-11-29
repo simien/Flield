@@ -14,7 +14,7 @@ The guide covers:
 - **Texture.** Six ways to draw one field, from dithered bands to topographic contours to particle trails, and the sliders that change name between them.
 - **Locks.** Holding a field's value through a randomize pass, and which three start locked.
 - **Tiling without a seam.** What the Tile preset changes, and why it locks what it locks.
-- **Saving and sharing.** Browser slots against shareable links, including the link that offers Auto-randomize on open.
+- **Saving and sharing.** Browser slots against shareable links, and the menu that sets whether a link opens as it is, waits for Play, or offers Auto-randomize.
 - **Keyboard shortcuts.** R, Space, Undo, S, which hides the settings so the canvas fills the window, and F for full screen.
 - **Exploring with Auto-randomize.** Locking down an art direction, then letting the rest drift.
 - **Motion.** Loop, Drift, Wind, Pulse, Ripple, and Tide, each with an example clip, and the Speed slider that sets a cycle, kept apart from the Auto-randomize interval.

@@ -28,7 +28,11 @@ to merge.
   `guide.css`. The app does not, because `style.css` gives `body` a fixed,
   non-scrolling viewport that a document page can't use. `guide.css` copies the
   handful of design tokens it needs from `style.css`, so a token changed in one
-  needs changing in the other.
+  needs changing in the other, with one exception on purpose: the two quiet
+  grays, `--text-muted` and `--text-subtle`, differ between the files, because
+  a document page sets text on the page ground rather than on the app's panels
+  and needs its own values there to clear AA. `AGENTS.md` has the measurements; don't copy the
+  app's grays over.
 - **Documentation lives at [flield.com/guide](https://flield.com/guide/)**, not in
   the repo. `USAGE.md` is a stub pointing there on purpose: a second copy would
   only drift. Corrections to the walkthrough go in `guide/index.html`.
