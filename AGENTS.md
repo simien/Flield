@@ -260,7 +260,9 @@ scope:
 - **A duplicate declaration is fatal.** A second `const controlsBody` threw a
   `SyntaxError` that killed every listener on the page while it still served
   200. CI parses every file in `SCRIPTS` and each inline block to catch
-  this.
+  this, and parses the app page's scripts once more as one source, in
+  the order its tags load them, because a name declared in two files
+  passes each file alone and fails only together.
 
 ## A layer value is a row in LAYER_FIELDS
 

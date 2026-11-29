@@ -26,7 +26,7 @@ named under Out.
 
 **Steps**
 
-- [ ] **Export lock.** Set `gifExporting` and disable PNG and SVG before `await loadGifWriter()`, not
+- [x] **Export lock.** Set `gifExporting` and disable PNG and SVG before `await loadGifWriter()`, not
 - [ ] **checks.py.** Parse the app's inline scripts, `generator.js` and `SCRIPTS` concatenated in load
 - [ ] **Copy drift.** Tour step 11, the HowTo JSON-LD and `USAGE.md` name the three link modes. The
 - [ ] **Layer B hint.** `buildLayerControls` appends rather than prepends, so "Layer B fills the gaps

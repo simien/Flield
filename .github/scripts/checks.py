@@ -81,6 +81,48 @@ def check_inline_js():
             fail("inline js", f"{rel}: {err}")
         else:
             notes.append(f"inline js: {rel} parsed")
+    check_shared_scope()
+
+
+# The app's classic scripts share one global scope, so a `const` declared in
+# two of them parses in each file alone and throws at load in the second,
+# taking every listener after it down. Each file passing on its own says
+# nothing about that, so the app page's scripts are also parsed as one
+# source, concatenated in the order the page loads them. The order is read
+# off the page's own script tags, inline blocks included, rather than kept
+# as a second list here.
+def check_shared_scope(page="index.html"):
+    html = read(page)
+    parts = []
+    for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S):
+        if re.search(r"\btype=", attrs):
+            continue
+        src = re.search(r"""\bsrc=["']([^"'?]+)""", attrs)
+        if src is None:
+            parts.append((f"{page} inline", body))
+        elif src.group(1) == "generator.js" or src.group(1) in SCRIPTS:
+            parts.append((src.group(1), read(src.group(1))))
+    missing = [rel for rel in ["generator.js"] + SCRIPTS if rel not in {name for name, _ in parts}]
+    if missing:
+        fail("shared scope", f"{page} does not load {', '.join(missing)}")
+        return
+    source, starts, line = [], [], 1
+    for name, code in parts:
+        starts.append((line, name))
+        chunk = code + "\n;\n"
+        source.append(chunk)
+        line += chunk.count("\n")
+    proc = subprocess.run(["node", "--check", "-"], input="".join(source), text=True, capture_output=True)
+    if proc.returncode == 0:
+        notes.append(f"shared scope: {len(parts)} scripts of {page} parse as one")
+        return
+    err = next((l for l in proc.stderr.splitlines() if "Error:" in l), "syntax error").strip()
+    where = re.search(r":(\d+)\s*$", proc.stderr.splitlines()[0] if proc.stderr else "")
+    if where:
+        at = int(where.group(1))
+        first, name = max((s for s in starts if s[0] <= at), key=lambda s: s[0])
+        err = f"{name} line {at - first + 1}: {err}"
+    fail("shared scope", f"{page}: {err}")
 
 
 # 2. Duplicate ids -------------------------------------------------------
