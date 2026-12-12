@@ -8,6 +8,7 @@
       CYCLE_FRAME_MS, PREVIEW_FRAMES_PER_CYCLE, PREVIEW_MIN_FRAME_MS, beatFrames, frameDelay, framePhase,
       hslToRgb, rgbToHex, hslToHex, hueDistance, hexToHsl, formatColorValue, SHAPE_MASK_DIRECTIONS,
       brandMarkCells,
+      brandMarkColor,
     } = FlieldCore;
 
     // Inline replacements for the icons that used to come from the
@@ -2099,8 +2100,9 @@
     }
 
     // The tab icon since the brand landed (26 November 2026): the brand
-    // mark's shape in the composition's own three colors, so the shape
-    // says Flield and the colors say which piece. generateRandomFavicon
+    // mark's shape in the composition's own three colors, graded from
+    // layer A's at the top to layer B's at the bottom, so the shape says
+    // Flield and the colors say which piece. generateRandomFavicon
     // above is kept, uncalled, for when the miniature comes back. Every
     // render passes through here, so it draws only when a color changes.
     // Its state hangs on the function rather than a const, because the
@@ -2116,12 +2118,11 @@
       const iconCanvas = document.createElement("canvas");
       iconCanvas.width = iconCanvas.height = cellsAcross * scale;
       const ctx = iconCanvas.getContext("2d");
-      const fills = [bgColor, colorA, colorB];
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, iconCanvas.width, iconCanvas.height);
       for (let i = 0; i < cells.length; i++) {
         if (!cells[i]) continue;
-        ctx.fillStyle = fills[cells[i]];
+        ctx.fillStyle = brandMarkColor(cells[i], colorA, colorB);
         ctx.fillRect((i % cellsAcross) * scale, Math.floor(i / cellsAcross) * scale, scale, scale);
       }
       document.querySelector('link[rel="icon"]').href = iconCanvas.toDataURL("image/png");

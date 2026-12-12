@@ -342,26 +342,58 @@ if (C.hueDistance(350, 10) !== 20) fail("hueDistance does not wrap at 360");
 // --- The brand mark ------------------------------------------------------
 // favicon.svg and the app's tab icon are one shape: the file is drawn in
 // the brand colors, the app paints brandMarkCells in the composition's.
-// Read the file's cells back and hold them to the function, so neither
-// can be redrawn without the other.
+// Read the file's cells back and hold them to the function, cell and
+// color, so neither can be redrawn without the other.
 {
   const svg = fs.readFileSync(path.join(ROOT, "favicon.svg"), "utf8");
-  const fileCells = new Uint8Array(256);
-  const codes = { "#d9f25a": 1, "#1fa97a": 2 };
+  const fileCells = new Array(256).fill("");
   for (const m of svg.matchAll(/<path fill="(#[0-9a-f]{6})" d="([^"]+)"/gi)) {
     for (const r of m[2].matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)) {
       const [x, y, w, h] = r.slice(1).map(Number);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) fileCells[(y + j) * 16 + x + i] = codes[m[1].toLowerCase()];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) fileCells[(y + j) * 16 + x + i] = m[1].toLowerCase();
     }
   }
   const mark = C.brandMarkCells(16);
-  const differ = mark.reduce((n, c, i) => n + (c !== fileCells[i]), 0);
+  const differ = mark.reduce((n, c, i) => n + ((c ? C.brandMarkColor(c, "#d9f25a", "#1fa97a") : "") !== fileCells[i]), 0);
   if (differ) fail(`favicon.svg differs from brandMarkCells(16) in ${differ} of 256 cells`);
-  const marked = mark.reduce((n, c) => n + (c > 0), 0);
-  if (marked < 64) fail(`brandMarkCells(16) fills only ${marked} cells`);
-  for (let i = 0; i < 256; i++) {
-    if (mark[i] && mark[255 - i] !== 3 - mark[i]) { fail("brandMarkCells(16) lost its point symmetry"); break; }
+  // The counts the brand reference records for the cut and for the logo.
+  const filled = (n) => C.brandMarkCells(n).reduce((sum, c) => sum + (c > 0), 0);
+  if (filled(16) !== 162) fail(`brandMarkCells(16) fills ${filled(16)} cells, not 162`);
+  if (filled(20) !== 252) fail(`brandMarkCells(20) fills ${filled(20)} cells, not 252`);
+  // The edge rule, at both counts: a solid top row, every other cell in
+  // the last, and a color that never runs back toward the top's.
+  for (const n of [16, 20]) {
+    const cells = C.brandMarkCells(n);
+    for (let x = 0; x < n; x++) {
+      if (!cells[x]) fail(`brandMarkCells(${n}) has a gap in its top row`);
+      if (!cells[(n - 1) * n + x] !== (x % 2 === 1)) fail(`brandMarkCells(${n}) lost its dotted last row`);
+      for (let y = 0, last = 0; y < n; y++) {
+        const c = cells[y * n + x];
+        if (c && c < last) fail(`brandMarkCells(${n}) grades backwards in column ${x}`);
+        if (c) last = c;
+      }
+    }
   }
+  // The app's footer draws the cut twice, the Citrus mark over the same
+  // cells in the grayscale fallback (see .mark-rest in style.css). Hold
+  // the gray drawing to the function too, through the Rec. 709 weights.
+  {
+    const rest = (html.match(/<g class="mark-rest">(.*?)<\/g>/) || [])[1] || "";
+    const restCells = new Array(256).fill("");
+    for (const m of rest.matchAll(/<path fill="(#[0-9a-f]{6})" d="([^"]+)"/gi)) {
+      for (const r of m[2].matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)) {
+        const [x, y, w, h] = r.slice(1).map(Number);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) restCells[(y + j) * 16 + x + i] = m[1].toLowerCase();
+      }
+    }
+    const gray = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return "#" + Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b).toString(16).padStart(2, "0").repeat(3);
+    };
+    const off = mark.reduce((n, c, i) => n + (gray(c ? C.brandMarkColor(c, "#d9f25a", "#1fa97a") : "#0a0f0d") !== restCells[i]), 0);
+    if (off) fail(`the footer's resting mark differs from brandMarkCells(16) in ${off} of 256 cells`);
+  }
+  if (C.brandMarkColor(1, "#d9f25a", "#1fa97a") !== "#d9f25a" || C.brandMarkColor(255, "#d9f25a", "#1fa97a") !== "#1fa97a") fail("brandMarkColor does not end on its two colors");
 }
 
 if (failures.length) {

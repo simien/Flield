@@ -281,38 +281,34 @@ input[type="range"]:focus-visible {
 
 /* The strip's mark rests in the brand's grayscale fallback, quiet under
    the artwork, and takes its Citrus colors while the strip is hovered.
-   The SVG's own fill attributes are Citrus, so a page without this sheet
-   still shows the brand. The logotype's lift is the hover rule below. */
-.brand .lockup .mark-ground {
-  fill: #0e0e0e;
+   The mark grades from lime to green, one fill per step, so it is drawn
+   twice: .mark-rest in the fallback's grays (each Citrus fill through
+   the Rec. 709 weights the fallback was measured with, lime to #e2e2e2,
+   green to #888888, the ground to #0e0e0e) and .mark over it in Citrus,
+   clear until the hover. Opacity on a group is the one way to do this
+   that every browser draws alike; a CSS filter on a group inside an SVG
+   is not. A page without this sheet shows the Citrus mark, which is on
+   top. core.test.js holds the two drawings to the same cells. The
+   logotype's lift is the hover rule below. */
+.brand .lockup .mark {
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
-.brand .lockup .mark-a {
-  fill: #e2e2e2;
-}
-
-.brand .lockup .mark-b {
-  fill: #888888;
-}
-
-.brand .lockup path {
+/* The logotype alone: the mark's paths never change their fill. */
+.brand .lockup > path {
   transition: fill 0.2s ease;
 }
 
 @media (hover: hover) {
-  .site-footer:hover .brand .lockup .mark-ground {
-    fill: #0a0f0d;
-  }
-  .site-footer:hover .brand .lockup .mark-a {
-    fill: #d9f25a;
-  }
-  .site-footer:hover .brand .lockup .mark-b {
-    fill: #1fa97a;
+  .site-footer:hover .brand .lockup .mark {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand .lockup path {
+  .brand .lockup .mark,
+  .brand .lockup > path {
     transition: none;
   }
 }
