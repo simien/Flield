@@ -182,7 +182,7 @@ def check_anchors():
 ASSET_REF = re.compile(
     r"\b(style\.css|generator\.js|"
     + "|".join(re.escape(rel) for rel in SCRIPTS + DOC_SCRIPTS)
-    + r"|gif-writer\.js|guide\.css|screenshot(?:-\d+)?\.(?:png|webp))\?v=(\d+)"
+    + r"|gif-writer\.js|guide\.css|social-card\.png|screenshot(?:-\d+)?\.(?:png|webp))\?v=(\d+)"
 )
 VERSIONED = PAGES + SCRIPTS + ["README.md"]
 # The files behind each versioned name. The screenshot's png and its webp
@@ -195,6 +195,7 @@ ASSET_FILES = {
     "gif-writer.js": {"gif-writer.js"},
     "guide.css": {"guide.css"},
     "screenshot": {"screenshot.png", "screenshot.webp", "screenshot-800.webp"},
+    "social-card.png": {"social-card.png"},
 }
 
 
