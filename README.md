@@ -9,65 +9,61 @@ fields and symmetry. Then it sets that moving in a cycle that runs back into
 its first frame with no cut. The name is a contraction of "flow field," the
 mechanic it runs on.
 
+<!-- The hero and the section banners below are brand images kept in
+     .github/readme/, which .assetsignore leaves out of the site. Each
+     shows the app; nothing a reader needs is said only in an image. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.png">
+  <img src=".github/readme/hero-light.png" width="100%" alt="The Flield interface: a settings sidebar on the left and, on the canvas, lime streamlines over a green nebula on a near-black ground">
+</picture>
+
 ## Live demo
 
 [https://flield.com/](https://flield.com/)
 
-## Screenshot
-
-<!-- ?v= busts GitHub's and browsers' image cache for this file; bump it
-     whenever screenshot.png is replaced, or a cached copy can outlive
-     the actual file update for a while. -->
-![Flield screenshot](screenshot.png?v=10)
-
 ## Examples
 
-Six exported GIFs, one per motion. Each is a single 3-second cycle at half
-the app's own frame rate, to keep the files small. Every setting and both
+Six exported GIFs, one per motion, each recorded by the app's own GIF export.
+Each is a single 4-second cycle on a 480px square. Every setting and both
 seeds hold, and only the phase moves. The last frame runs back into the first
-with no cut.
+with no cut. A clip links to its composition, so it opens in the editor as it
+plays&nbsp;here.
 
 <!-- HTML rather than a markdown table so the columns can be given equal
      widths; a markdown table sizes them by caption length, and the GIFs
-     scale to whatever each column ends up with. Two columns, so each
-     clip renders large, which these need since the motion is the whole
-     point of them. -->
+     scale to whatever each column ends up with. Three square clips to a
+     row, each in one family of hues, walking green to orange across the
+     six so no two neighbours fight. -->
 <table>
   <tr>
-    <th width="50%">Loop</th>
-    <th width="50%">Drift</th>
+    <th width="33%">Loop</th>
+    <th width="33%">Drift</th>
+    <th width="33%">Wind</th>
   </tr>
   <tr>
-    <td width="50%"><img src="examples/loop.gif" width="100%" alt="Loop"></td>
-    <td width="50%"><img src="examples/drift.gif" width="100%" alt="Drift"></td>
+    <td width="33%"><a href="https://flield.com/?c=EKDw0AHgAB4AgAgAAAACNDC9Muz5LTgC0N6q2CgAMpY1BaUQBXBsdW1lH6l6cAWhvVWwTwBlQH4lhUoSGEAAAA"><img src=".github/readme/loop.gif" width="100%" alt="Loop"></a></td>
+    <td width="33%"><a href="https://flield.com/?c=EGGRsAHgAB4AgBAAAAACOTKysjf4bDgC0N6q2CeAMqAGg9QABHRhcm4RkYxwBaG9VbBPAGVAkigFSBIYQAAA"><img src=".github/readme/drift.gif" width="100%" alt="Drift"></a></td>
+    <td width="33%"><a href="https://flield.com/?c=EIEjAAHgAB4AgBgAAAACM7C2MrFk-7gC0N6q2CeAMow_DwUQBXNsYXRlLFzJcAWhvVWwUYBlQGAHiioiGEAAAA"><img src=".github/readme/wind.gif" width="100%" alt="Wind"></a></td>
   </tr>
   <tr>
-    <td width="50%">Each layer's flow field breathes around a small closed path, the two turning opposite ways, so they sway against each other and come back where they started.</td>
-    <td width="50%">Orange bands slide one way and a cream nebula behind them slides the other, each along its own flow direction, and both wrap into themselves so they never jump.</td>
+    <td width="33%">Lime streamlines over a green nebula. Each layer's flow field breathes around a small closed path, the two turning opposite&nbsp;ways.</td>
+    <td width="33%">Fine mint streaks slide one way and a teal nebula the other, each along its own flow direction, and both wrap into&nbsp;themselves.</td>
+    <td width="33%">Blue streamlines hold their ground while a much broader gust bends them, rising and settling once across the&nbsp;cycle.</td>
   </tr>
   <tr>
-    <th width="50%">Wind</th>
-    <th width="50%">Pulse</th>
+    <th width="33%">Pulse</th>
+    <th width="33%">Ripple</th>
+    <th width="33%">Tide</th>
   </tr>
   <tr>
-    <td width="50%"><img src="examples/wind.gif" width="100%" alt="Wind"></td>
-    <td width="50%"><img src="examples/pulse.gif" width="100%" alt="Pulse"></td>
+    <td width="33%"><a href="https://flield.com/?c=EUDiwAHgAB4AgCAAAAACNLk0udnOf6gC0N6q2CeAMqBJAAUABGR1c2taP9RQBaG9VbBPAGVAOAtUKYIYQAAA"><img src=".github/readme/pulse.gif" width="100%" alt="Pulse"></a></td>
+    <td width="33%"><a href="https://flield.com/?c=EjCiEAHgAB4AgCgAAAACuDK6MLZ_ulw4AtDeqtgngDKMOgeFEARwbHVtmj3CcAWhvVWwTwBlQIgjBUqSGEAAAA"><img src=".github/readme/ripple.gif" width="100%" alt="Ripple"></a></td>
+    <td width="33%"><a href="https://flield.com/?c=EmDgcAHgAB4AgDAAAAACsraxMrl_2yq4AtDeqtgngDKgNQKFFARraWxu4lUvcAWhvVWwTwBlQBoc4yUCGEAAAA"><img src=".github/readme/tide.gif" width="100%" alt="Tide"></a></td>
   </tr>
   <tr>
-    <td width="50%">The broad streaks hold their ground while a much broader gust bends them, rising and settling once across the cycle. Their fine detail streams through along the flow.</td>
-    <td width="50%">Density swings on one sine wave, Layer B at 70% of the depth, so the contour lines swell and thin in weight and the streaks behind them breathe, without moving.</td>
-  </tr>
-  <tr>
-    <th width="50%">Ripple</th>
-    <th width="50%">Tide</th>
-  </tr>
-  <tr>
-    <td width="50%"><img src="examples/ripple.gif" width="100%" alt="Ripple"></td>
-    <td width="50%"><img src="examples/tide.gif" width="100%" alt="Tide"></td>
-  </tr>
-  <tr>
-    <td width="50%">Rain on a marble. Seven drops land at their own moments, and each ring bends and swells what it crosses, thinning as it spreads and adding where it meets another. The field beneath never moves.</td>
-    <td width="50%">Each layer's field is pushed along the other's ridges, once per cycle. The strands are swept along the nebula behind them, and the nebula bends around the strands.</td>
+    <td width="33%">A violet kaleidoscope of contour lines swells and thins on one sine wave, the streaks behind it breathing, without&nbsp;moving.</td>
+    <td width="33%">Rain on a pink weave over a purple nebula. Rings spread from seeded drops and pull the picture as they&nbsp;pass.</td>
+    <td width="33%">Amber marble and coral streaks push on each other, each layer bending away from the other's&nbsp;ridges.</td>
   </tr>
 </table>
 
@@ -90,6 +86,8 @@ walkthrough is built into the app, behind the **?** button.
 
 ### Generating
 
+![Generating: two layers, six textures, eight symmetry modes, and a new composition on every load. Six panels show Streaks, Nebula, Marble, Contours, Streamlines and Weave](.github/readme/generating.png)
+
 - A freshly randomized composition on every page load
 - Two independent layers, each with its own seed, color, density, and directional flow field
 - Six textures per layer, all read from one field: Streaks, Nebula, Marble, Contours, Streamlines, and Weave
@@ -100,6 +98,8 @@ walkthrough is built into the app, behind the **?** button.
 
 ### Steering a result
 
+![Steering: lock what you like and reroll the rest. The Fill controls beside four rerolls of one composition](.github/readme/steering.png)
+
 - Per-field locks hold what you like steady while the rest rerolls
 - Palette and density ranges bound how far a reroll can wander
 - Auto-randomize on an interval, from one second to sixteen
@@ -107,6 +107,8 @@ walkthrough is built into the app, behind the **?** button.
 - The five actions that can't be walked back arm on a one-second hold, not a press
 
 ### Motion
+
+![Motion: six motions that cycle back with no cut. The Animation controls beside four frames of one cycle](.github/readme/motion.png)
 
 - Loop, Drift, Wind, Pulse, Ripple, or Tide move a composition instead of replacing it, cycling back with no cut
 - Plays on the canvas the moment you pick one, which is exactly what a GIF records
@@ -116,12 +118,16 @@ walkthrough is built into the app, behind the **?** button.
 
 ### Exporting and sharing
 
+![Exporting: PNG, SVG or animated GIF, and Copy Link, which packs the whole composition into one URL. The export buttons, the saved states and a composition with its link](.github/readme/exporting.png)
+
 - PNG, SVG, or animated GIF of up to 240 frames, fewer on a larger canvas, so a long export trades smoothness rather than size
 - An SVG carries a link back to its own composition, so a file found later reopens in the editor
 - Copy Link packs the whole composition, locks and motion included, into a URL of about a hundred characters
 - Three browser save slots, each showing its three colors and when it was saved
 
 ### Interface
+
+![Interface: a sidebar on a desk, a thumb bar on a phone, and keys for the whole exploration loop](.github/readme/interface.png)
 
 - On a phone, a bar within thumb reach and a sheet that stops short of the artwork, so a value can be judged against the result
 - A thirteen-step tutorial with a live example at every step
@@ -184,6 +190,8 @@ No code is borrowed, but two public-domain algorithms in `generator.js` are buil
 - The seeded PRNG (`mulberry32`) is [Tommy Ettinger](https://github.com/tommyettinger)'s public-domain generator of the same name.
 
 ## Contributing
+
+![Contributing: bug reports, feature suggestions and small fixes are welcome. Layer A plus layer B makes the composition](.github/readme/contributing.png)
 
 Bug reports, feature suggestions, and small fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
