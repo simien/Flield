@@ -1,7 +1,7 @@
 # Flield
 
 [![checks](https://img.shields.io/github/actions/workflow/status/simien/Flield/checks.yml?branch=main&label=checks)](https://github.com/simien/Flield/actions/workflows/checks.yml)
-[![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange)](LICENSE.md)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
 
 A browser-based generator for seamless looping backgrounds. It builds
 three-color pixel art, a background plus two artwork layers, from seeded flow
@@ -197,10 +197,14 @@ Bug reports, feature suggestions, and small fixes are welcome. See [CONTRIBUTING
 
 ## License
 
-**The code** is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md):
-free to use, modify, and share for any noncommercial purpose. Building it into
-a paid product or service needs a separate commercial license, so open a
-[GitHub issue](https://github.com/simien/Flield/issues) to ask.
+**The code** is under the [MIT License](LICENSE.md): use it, change it, and
+build it into anything, paid products included, as long as the copyright notice
+and the license go with it. Until 17 December 2026 it was under the PolyForm
+Noncommercial License 1.0.0.
+
+**The name and logo are not covered by the MIT License.** "Flield" and the Flield
+mark identify this project, so a fork or a product built on the code should go
+by a name and a logo of its own.
 
 **The images you make with it are yours.** Use them anywhere, commercially
 included, with no attribution required. The license covers this repository's

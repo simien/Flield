@@ -607,13 +607,18 @@ Links from before the compact format arrive as `?state=`, base64'd JSON,
 and still open. Don't drop that path: it is what is written inside every
 SVG exported up to now.
 
-## Two deployments read main
+## One deployment reads main
 
-flield.com is the Cloudflare Worker described by `wrangler.jsonc`, and the
-repo's GitHub Pages site is live behind it as a fallback. `.nojekyll` is
-what keeps Pages from running Jekyll over the files, so it stays. Anything
-Cloudflare-only (`_headers`, the 404 routing in `wrangler.jsonc`) is
-simply absent on the Pages copy; that is accepted, not a bug to fix.
+flield.com is the Cloudflare Worker described by `wrangler.jsonc`, and it
+is the only live copy. The repo's GitHub Pages site ran beside it as a
+fallback from 13 September 2026 until the owner unpublished it on 17
+December 2026. It served a second public copy that carried the same
+analytics beacon, so its visits were counted as flield.com's, and with
+the domain's DNS also on Cloudflare it could not have stood in during an
+outage that took the zone down. Nothing reads it: no proxy, redirect or
+link points at `github.io`. `.nojekyll` stays so that a republished Pages
+copy would not run Jekyll over the files; republishing is Settings, Pages,
+deploy from `main` at the root.
 
 A push reaches flield.com in about 45 seconds. For a minute or so after
 that, the edge can still hand back the previous HTML on a plain request,
