@@ -6,10 +6,8 @@ to merge.
 
 ## Before you start
 
-- **License**: Flield is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
-  By submitting a contribution, you agree it's provided under the same terms
-  and that the maintainer may also use it under a separate commercial license
-  offered to paying licensees.
+- **License**: Flield is licensed under the [MIT License](LICENSE.md).
+  By submitting a contribution, you agree it's provided under the same terms.
 - **No build step, no dependencies**: the project is plain HTML, CSS, and
   JavaScript, nothing vendored, fully offline. Please don't introduce a build
   tool, package manager, framework, or CDN dependency. If a change seems to
