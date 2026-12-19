@@ -174,6 +174,10 @@
       }
       colorActiveInput = null;
       colorActiveSwatch = null;
+      // Closed mid-drag (Escape, the sheet, the breakpoint), the hidden
+      // control gets neither pointerup nor pointercancel, so the drag
+      // ends here too. Declared below; this only runs after load.
+      colorDragTarget = null;
     }
 
     document.querySelectorAll(".color-swatch").forEach((swatch) => {
@@ -206,9 +210,14 @@
     colorSLCanvas.addEventListener("pointermove", (e) => {
       if (colorDragTarget === "square") dragColorSquare(e);
     });
-    colorSLCanvas.addEventListener("pointerup", () => {
-      colorDragTarget = null;
-    });
+    // A touch or pen drag the browser takes over (a scroll, a palm, the
+    // stylus leaving range) ends in pointercancel rather than pointerup.
+    // Without this the drag stays live and the next hover moves the color.
+    for (const type of ["pointerup", "pointercancel"]) {
+      colorSLCanvas.addEventListener(type, () => {
+        colorDragTarget = null;
+      });
+    }
 
     colorHueStrip.addEventListener("pointerdown", (e) => {
       colorDragTarget = "hue";
@@ -218,9 +227,11 @@
     colorHueStrip.addEventListener("pointermove", (e) => {
       if (colorDragTarget === "hue") dragColorHue(e);
     });
-    colorHueStrip.addEventListener("pointerup", () => {
-      colorDragTarget = null;
-    });
+    for (const type of ["pointerup", "pointercancel"]) {
+      colorHueStrip.addEventListener(type, () => {
+        colorDragTarget = null;
+      });
+    }
 
     // Arrow keys move a slider by one, Shift by ten, as a native range
     // input does. The square reads left and right as saturation, up and

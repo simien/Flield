@@ -109,8 +109,10 @@
      so a slider at its minimum showed no track at all (1.29:1 here,
      1.05:1 in light). Its edge carries the 3:1 a control's boundary
      needs instead, and the fill stays quiet: filled reads as solid,
-     empty as outlined. 3.22:1 on the dark panel. */
-  --track-edge: #63636b;
+     empty as outlined. 3.46:1 on the dark well and 3.20:1 on the dark
+     panel, where the phone's pinned field strip sets a slider; #63636b
+     was 2.98:1 there. */
+  --track-edge: #68686f;
   /* A quiet icon that still has to read as a control: the padlock on a
      lock that is off, a tab's lock count, the tour chip's dismiss. 4.83:1
      on the dark input, 3.08:1 on a dark tab; light sets its own below. */
@@ -153,7 +155,7 @@
      on the white panel it is 4.83. This is the guide's quiet gray, the
      same fix for the same ground: 5.03:1. */
   --text-on-bg: #68686f;
-  /* 3.51:1 on the #fafafa panel. */
+  /* 3.51:1 on the #fafafa well and 3.66:1 on the white panel. */
   --track-edge: #85858d;
   /* Subtle on the white input was 2.56:1; muted is 4.83, and 4.36 on the
      tab row. */

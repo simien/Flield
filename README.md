@@ -122,7 +122,7 @@ walkthrough is built into the app, behind the **?** button.
 
 - PNG, SVG, or animated GIF of up to 240 frames, fewer on a larger canvas, so a long export trades smoothness rather than size
 - An SVG carries a link back to its own composition, so a file found later reopens in the editor
-- Copy Link packs the whole composition, locks and motion included, into a URL of about a hundred characters
+- Copy Link packs the whole composition, locks and motion included, into a URL of about a hundred characters, longer when a seed is typed in by hand
 - Three browser save slots, each showing its three colors and when it was saved
 
 ### Interface
