@@ -2045,66 +2045,14 @@
     }
     initSliderTooltips();
 
-    // Uncalled since 26 November 2026; drawBrandFavicon below took its
-    // place. It rendered a fresh favicon on every page load using the same
-    // generate()/renderToCanvas() pipeline as the main artwork, just at a
-    // tiny size with its own random layer parameters, but the same three
-    // colors as the main artwork, so the browser-tab icon reads as a
-    // miniature of what's on screen. The static favicon.svg in <head> is
-    // what shows before this runs, so there's no flash of a missing icon.
-    function generateRandomFavicon() {
-      const size = 64;
-      const blockSize = 8;
-      const symmetryOptions = ["quad", "kaleidoscope", "diagonal", "rotational", "horizontal", "vertical"];
-      const bgColor = document.getElementById("bgColor").value;
-      const colorA = document.getElementById("layerA-color").value;
-      const colorB = document.getElementById("layerB-color").value;
-      const randomLayer = (color) => ({
-        seed: Math.random().toString(36).slice(2),
-        color,
-        density: 0.3 + Math.random() * 0.3,
-        fieldStrength: 0,
-        fieldScale: 320,
-        flowAngle: 0,
-        flowStretch: 1,
-        fieldOctaves: 1,
-        symmetry: symmetryOptions[Math.floor(Math.random() * symmetryOptions.length)],
-        smoothPasses: 0,
-      });
-
-      const options = {
-        width: size,
-        height: size,
-        blockSize,
-        bgColor,
-        layerA: randomLayer(colorA),
-        layerB: randomLayer(colorB),
-      };
-
-      const { gridA, gridB, cols, rows } = generate(options);
-      const faviconCanvas = document.createElement("canvas");
-      renderToCanvas(faviconCanvas, {
-        width: size,
-        height: size,
-        blockSize,
-        bgColor: options.bgColor,
-        colorA: options.layerA.color,
-        colorB: options.layerB.color,
-        gridA,
-        gridB,
-        cols,
-        rows,
-      });
-
-      document.querySelector('link[rel="icon"]').href = faviconCanvas.toDataURL("image/png");
-    }
-
     // The tab icon since the brand landed (26 November 2026): the brand
     // mark's shape in the composition's own three colors, graded from
     // layer A's at the top to layer B's at the bottom, so the shape says
-    // Flield and the colors say which piece. generateRandomFavicon
-    // above is kept, uncalled, for when the miniature comes back. Every
-    // render passes through here, so it draws only when a color changes.
+    // Flield and the colors say which piece. It replaced a random
+    // miniature of the composition, generateRandomFavicon, which was
+    // deleted on 19 December 2026 after three weeks uncalled; git history
+    // has it. Every render passes through here, so it draws only when a
+    // color changes.
     // Its state hangs on the function rather than a const, because the
     // first render runs during init and a function declaration is hoisted
     // where a const is not.
