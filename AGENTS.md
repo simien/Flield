@@ -40,7 +40,8 @@ Every page requests the project's own evolving files with a `?v=N` query:
 again from the explainers, `theme.js` (the theme toggle) from the guide and the explainers, `gif-writer.js` from `app.js` on the first GIF
 export (the number is in `loadGifWriter`, not in the markup), and `screenshot.png` (with its two
 `.webp` copies, on one number) from every page, and
-`social-card.png` (the link preview image) from the app's Open Graph tags. The
+`social-card.png` (the link preview image) from the Open Graph and
+Twitter tags of the app, the guide and the explainers. The
 README's own images are in `.github/readme/` and carry no number. Bump the
 number when you change that file, on **every page that requests it**, and
 **leave it alone when you haven't**. A missed bump serves a returning visitor
@@ -564,7 +565,11 @@ file with ffmpeg, and compare. All 168 frames matched on the day.
 ## A shared link is a bit stream, and CI guards it
 
 `?c=` is 84 characters of base64url over a packed bit stream: each value
-takes exactly the bits its range needs, with nothing between them. Two
+takes exactly the bits its range needs, with nothing between them. That
+is with both seeds generated, eight base-36 characters packed into 42
+bits each. A seed typed by hand is stored whole, a byte count and its
+UTF-8 bytes, so the link grows with it: two names of about a dozen
+letters make it 104, and the 255 bytes a seed may hold make 754. Two
 kinds of edit would break every link already shared, plus the URL inside
 every exported SVG, and neither shows up in the browser:
 
@@ -596,8 +601,8 @@ only, and every tail field's zero must mean "what this was before the
 field existed", because base64 pads the last byte with zeros and an old
 link's tail is read straight out of that padding. A tail that is all
 zeros is not written at all, though nothing leaves it empty today: the
-two durations are always written, so every new link is the same length
-(it grew to 84 when depth, direction, collide, and the layers' own
+two durations are always written, so every new link with generated
+seeds is the same length (it grew to 84 when depth, direction, collide, and the layers' own
 motions joined the tail).
 
 The escape hatch is `COMPACT_VERSION`. Bumping it says the break is
