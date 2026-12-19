@@ -1,12 +1,17 @@
-# Structural checks for a repo with no build step and no test suite. The
-# whole of it is .github/scripts/checks.py, which runs the same way on a
-# laptop as it does here:
+# CI for a repo with no build step and no test suite, in two jobs.
+# checks runs .github/scripts/checks.py, the structural checks, which run
+# the same way on a laptop as they do here:
 #
 #     python3 .github/scripts/checks.py
 #
-# Nothing is installed. python3 and node are already on the runner, and the
-# script has no imports outside the standard library, so there is no lockfile
-# to refresh and no action version to keep current.
+# smoke loads the app in headless Chrome through .github/scripts/smoke.mjs,
+# which also runs on a laptop with Chrome installed:
+#
+#     node .github/scripts/smoke.mjs
+#
+# Nothing is installed. python3, node and Chrome are already on the runner,
+# and neither script imports anything outside its standard library, so
+# there is no lockfile to refresh.
 name: checks
 
 on:
@@ -63,3 +68,32 @@ jobs:
             BASE="$BEFORE"
           fi
           python3 .github/scripts/checks.py $BASE
+
+  # The page itself, in a browser. checks.py proves each script parses and
+  # the pure modules compute; it cannot see a page that parses and then
+  # dies, a listener that lost its button, or an export handler that
+  # throws, all of which serve 200. smoke.mjs loads the app in headless
+  # Chrome, presses Random, reopens a share link, and exports a PNG, an
+  # SVG, a still GIF and a moving one, reading each file from its blob
+  # rather than the disk. It fails on any page error, a GIF with the
+  # wrong number of frames, and an export that never gives its buttons
+  # back.
+  #
+  # A job of its own, not a line in checks.py, because Wrangler runs
+  # checks.py before every deploy and every `wrangler dev` (see
+  # wrangler.jsonc), where a browser is too slow to wait for or not there
+  # at all. The runner image ships Chrome and a node with fetch and
+  # WebSocket built in, so again nothing is installed. It needs no history.
+  #
+  # smoke.mjs gives up on itself after three minutes; the job's limit is
+  # a backstop for a step that hangs outside it, such as the checkout.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Load the app in headless Chrome
+        env:
+          CHROME: google-chrome
+        run: node .github/scripts/smoke.mjs
