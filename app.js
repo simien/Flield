@@ -987,9 +987,13 @@
       const beats = rerolls ? parseInt(gifStepsSelect.value, 10) : 1;
       if (!kind) return { kind: null, beats, rerolls, frames: 1, delay: currentIntervalMs() };
       const cycleMs = currentCycleMs();
+      // The budget is the size the export records at, which is the one
+      // the inputs say. The canvas can still be a preview tick behind a
+      // size just typed while a motion plays.
+      const { width, height } = readOptions();
       // No one delay for a motion: frameDelay spreads the cycle over
       // its frames, so the plan carries the cycle and the frame count.
-      return { kind, beats, rerolls, frames: beatFrames(beats, cycleMs, canvas.width * canvas.height), cycleMs };
+      return { kind, beats, rerolls, frames: beatFrames(beats, cycleMs, width * height), cycleMs };
     }
 
     const SEAMLESS_NAMES = { circle: "Loop", drift: "Drift", wind: "Wind", pulse: "Pulse", ripple: "Ripple", tide: "Tide" };
@@ -1788,15 +1792,26 @@
           // export lands on the composition you exported from. A lone
           // pass is that composition and nothing else, so it makes no
           // entry at all. A handful of frames at most, so nothing is
-          // held and nothing counts up. The lock comes off for them: each
-          // reroll has to draw, and the loop runs in one task, so nothing
-          // pressed can land between its frames.
-          gifExporting = false;
-          const writer = createGifWriter(canvas.width, canvas.height);
+          // held and nothing counts up.
+          //
+          // The size is first's, as it is for a moving export below. A
+          // width typed while the encoder loaded is in the inputs by now,
+          // and a reroll that drew itself would draw at it: a frame of
+          // another size than the file's, and the export ended in an error
+          // toast. So the lock stays on through each reroll, which holds
+          // its own draw, and comes off only for the one draw at first's
+          // size. The loop runs in one task, so nothing pressed can land
+          // between its frames; finally puts the lock away.
+          const writer = createGifWriter(first.width, first.height);
           if (plan.beats > 1) recordUndoState();
           for (let i = 0; i < plan.beats; i++) {
-            if (i) performRandomize(false);
-            writer.addFrame(pixelsOf(canvas.width, canvas.height), plan.delay);
+            if (i) {
+              performRandomize(false);
+              gifExporting = false;
+              drawComposition(Object.assign(readOptions(), { width: first.width, height: first.height }));
+              gifExporting = true;
+            }
+            writer.addFrame(pixelsOf(first.width, first.height), plan.delay);
           }
           saveGif(writer, seedForFilename);
           // Motion opens at None, so a first GIF is one still frame,
