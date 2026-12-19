@@ -56,7 +56,7 @@
     "inLanguage": "en",
     "image": "https://flield.com/screenshot.png?v=10",
     "datePublished": "2026-09-13",
-    "dateModified": "2026-12-17",
+    "dateModified": "2026-12-18",
     "proficiencyLevel": "Beginner",
     "author": {
       "@type": "Person",
@@ -237,7 +237,7 @@
 
     <h2 id="see">The field drawn beside what it produces</h2>
 
-    <p>The field is invisible in the finished artwork, so here it is directly. The left panel draws the raw value returned by that function at every point, dark for low and light for high. The right panel is the composition those values produce. Drag the sliders and watch them move together.</p>
+    <p>The field is invisible in the finished artwork, so here it is directly. The left panel draws the raw value returned by that function at every point, dark for low and light for high. The right panel is the composition those values produce. The blue layer is built from exactly that field, dense where it is light and sparse where it is dark. The pink layer has no field of its own and is scattered evenly through the room blue leaves. Drag the sliders and watch them move together.</p>
 
     <div class="demo">
       <div class="demo-canvases">
@@ -416,8 +416,12 @@ grid[y][x] = rand() &lt; p;</code></pre>
       renderCompare();
     });
 
-    // Demo 2: the field drawn directly, beside the art it produces. Both
-    // read the same angle and stretch, which is the point of the pairing.
+    // Demo 2: the field drawn directly, beside the art it produces. The
+    // left panel reads the exact noise layer A is built from: getFlowField
+    // seeds a layer's field with its seed plus "|field", and makePerlin,
+    // fbm and sampleFlowField give the same values bit for bit. Layer B
+    // has no field, so nothing on the right follows a field the left
+    // panel does not show.
     const heatCanvas = document.getElementById("heatCanvas");
     const artCanvas = document.getElementById("artCanvas");
     const angleRange = document.getElementById("angleRange");
@@ -426,8 +430,9 @@ grid[y][x] = rand() &lt; p;</code></pre>
     const stretchValue = document.getElementById("stretchValue");
 
     const HEAT_SEED = "heatmap";
+    const HEAT_SEED_A = HEAT_SEED + "-a";
     const HEAT_SCALE_PX = 90;
-    const heatNoise = makePerlin(HEAT_SEED);
+    const heatNoise = makePerlin(HEAT_SEED_A + "|field");
 
     function renderHeat() {
       const angle = Number(angleRange.value);
@@ -470,18 +475,17 @@ grid[y][x] = rand() &lt; p;</code></pre>
       const palette = paletteFor();
       const angle = Number(angleRange.value);
       const stretch = Number(stretchRange.value);
-      const a = layer(HEAT_SEED + "-a", palette.a, 0.4, {
+      const a = layer(HEAT_SEED_A, palette.a, 0.4, {
         fieldStrength: 0.5,
         fieldScale: HEAT_SCALE_PX,
         flowAngle: angle,
         flowStretch: stretch,
       });
-      const b = layer(HEAT_SEED + "-b", palette.b, 0.22, {
-        fieldStrength: 0.45,
-        fieldScale: HEAT_SCALE_PX,
-        flowAngle: angle,
-        flowStretch: stretch,
-      });
+      // A second field would draw bands of its own that the left panel
+      // cannot show, and the same seed would give B the same dither as A,
+      // which hides it under A entirely. So B is an even scatter that
+      // only fills the room A leaves, and its pattern is A's field too.
+      const b = layer(HEAT_SEED + "-b", palette.b, 0.22, { fieldStrength: 0 });
       paint(artCanvas, a, b);
     }
 

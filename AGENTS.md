@@ -265,9 +265,14 @@ scope:
 - **A duplicate declaration is fatal.** A second `const controlsBody` threw a
   `SyntaxError` that killed every listener on the page while it still served
   200. CI parses every file in `SCRIPTS` and each inline block to catch
-  this, and parses the app page's scripts once more as one source, in
+  this, and then parses each page's scripts once more as one source, in
   the order its tags load them, because a name declared in two files
-  passes each file alone and fails only together.
+  passes each file alone and fails only together. That covers every page
+  in `PAGES` in `checks.py`, not only the app: the explainers load
+  `../generator.js` beside an inline script. A relative src is resolved
+  against the page's folder and a root-absolute one, the form `404.html`
+  uses for its links, against the repo root; the app page must also load
+  `generator.js` and every file in `SCRIPTS`.
 
 ## A layer value is a row in LAYER_FIELDS
 
@@ -620,10 +625,27 @@ link points at `github.io`. `.nojekyll` stays so that a republished Pages
 copy would not run Jekyll over the files; republishing is Settings, Pages,
 deploy from `main` at the root.
 
-A push reaches flield.com in about 45 seconds. For a minute or so after
-that, the edge can still hand back the previous HTML on a plain request,
-with `cf-cache-status: HIT`, while the same URL with a cache-busting
-query returns the new copy. Two pages reporting an old `?v=` right after
+A push to main deploys through the `deploy` job in
+`.github/workflows/checks.yml`, which runs `wrangler deploy` only after
+the `checks` and `smoke` jobs pass; a pull request never deploys, and a
+failing check means the commit stays off the site. A `gate` job first
+skips the deploy when main has already moved past the commit, so an
+older push never lands over a newer one. The deploy reads two secrets,
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, from the GitHub
+environment `production`, whose deployment branches are limited to
+main, so no other branch's workflow can read them.
+Until 18 December 2026 Cloudflare Workers Builds deployed each push on
+its own, beside the checks rather than after them. The owner turns its
+automatic deploy off once an Actions deploy is verified. Until then both
+deploy the same commit, which is harmless, but the gate is not in force:
+Workers Builds still puts a failing commit live.
+
+A push now reaches flield.com once both jobs and the deploy have run,
+an estimated two or three minutes against the 45 seconds Workers Builds
+took; the first Actions deploy's timings will say. For a minute or so
+after that, the edge can still hand back the previous HTML on a plain
+request, with `cf-cache-status: HIT`, while the same URL with a
+cache-busting query returns the new copy. Two pages reporting an old `?v=` right after
 a deploy is that, not a deploy that half landed; check with a throwaway
 query before concluding anything, and they catch up on their own.
 
@@ -643,7 +665,7 @@ the workflow's `paths`.
 script, a document page's script or the theme script every page shares
 changes its hash, and the browser refuses the old one: the page serves 200 with
 nothing running. `checks.py` names the hash to add and the stale one to
-drop, and the deploy runs `checks.py`, so a missed update stops the
+drop, and the deploy waits for it to pass, so a missed update stops the
 deploy rather than the site. Copy the hash it prints into `script-src`.
 
 ## The brand is type and logo, never the interface's colors

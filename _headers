@@ -13,8 +13,8 @@
 # 'unsafe-inline', so a script injected into a page does not run. A nonce
 # would need a server to mint it, and there is none. Editing an inline
 # script changes its hash, and a script whose hash is missing is blocked;
-# checks.py lists the hash to add, and the deploy runs checks.py, so a
-# missed one stops the deploy rather than the app. The policy also keeps
+# checks.py lists the hash to add, and the deploy waits for checks.py to
+# pass, so a missed one stops the deploy rather than the app. The policy also keeps
 # out scripts from any other host, re-basing, plugins, forms posting
 # elsewhere, and framing by any page at all. img-src allows data: for the
 # favicon the app redraws on every load. Exports leave through a blob:
@@ -26,7 +26,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-VV2AmlpYIQQMFD9gM0TLuz/V3ZiDjtBJR3vMafYTimw=' 'sha256-+IF4egq+ZYhqJ/MdS8o9Pg6FGj6HEmhmBRJpr7dsT/g=' 'sha256-VzLH9LCm6mVEd306oVWHHucjjxeBLwmnvgBjIajnNN8=' 'sha256-yYOh0+C25rFArsBCg6BGKLOTnNtJLdCPoXPmxDIjetI=' 'sha256-vPkiMvNEFiWUPPg26W9k2lbVLiI7cjBu5WLvILXcgi0=' 'sha256-nmGncG2FQWZq059I5HFWzZI1awe7VyWFLkahS43Kpp4=' 'sha256-oImI+3b7sSEphzGVQz30gwxVn+uuaqcMbDg86Sp7WDI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-CYhbRHc2j1FIycfTrxSIW+tYpedPHH66NIwy4syw9ds=' 'sha256-+IF4egq+ZYhqJ/MdS8o9Pg6FGj6HEmhmBRJpr7dsT/g=' 'sha256-VzLH9LCm6mVEd306oVWHHucjjxeBLwmnvgBjIajnNN8=' 'sha256-yYOh0+C25rFArsBCg6BGKLOTnNtJLdCPoXPmxDIjetI=' 'sha256-vPkiMvNEFiWUPPg26W9k2lbVLiI7cjBu5WLvILXcgi0=' 'sha256-nmGncG2FQWZq059I5HFWzZI1awe7VyWFLkahS43Kpp4=' 'sha256-oImI+3b7sSEphzGVQz30gwxVn+uuaqcMbDg86Sp7WDI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
 
 # The files index.html and the document pages request with a ?v= query.

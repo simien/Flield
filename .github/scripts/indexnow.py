@@ -6,8 +6,9 @@ site proves it may submit URLs by serving a key file from its root, and
 the key is public by design: the file is the proof, not a secret.
 
 The deploy pipeline is a push to main, so this runs from CI after one,
-while Cloudflare's build is still running. Cloudflare's build has taken
-six minutes from push to live, so the script waits up to fifteen for
+while the deploy job in checks.yml is still waiting on the checks and
+the smoke test. The deploy has taken minutes from push to live, so the
+script waits up to fifteen for
 every changed page to serve, byte for byte, the file this push carries,
 and submits only then. A page whose stylesheet or script changed matches
 too, since its ?v= moved with it. It asks for the plain URL, as a crawler

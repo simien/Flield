@@ -15,6 +15,7 @@ delete it. A check nobody trusts is worse than no check.
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -84,14 +85,21 @@ def check_inline_js():
     check_shared_scope()
 
 
-# The app's classic scripts share one global scope, so a `const` declared in
+# A page's classic scripts share one global scope, so a `const` declared in
 # two of them parses in each file alone and throws at load in the second,
 # taking every listener after it down. Each file passing on its own says
-# nothing about that, so the app page's scripts are also parsed as one
-# source, concatenated in the order the page loads them. The order is read
-# off the page's own script tags, inline blocks included, rather than kept
-# as a second list here.
-def check_shared_scope(page="index.html"):
+# nothing about that, so a page's scripts are also parsed as one source,
+# concatenated in the order the page loads them. The order is read off the
+# page's own script tags, inline blocks included, rather than kept as a
+# second list here. The explainers load ../generator.js and then run their
+# own inline script in the same scope, so every page is checked, not only
+# the app; a src is resolved against the page's folder to find the file.
+def check_shared_scope():
+    for page in PAGES:
+        shared_scope(page)
+
+
+def shared_scope(page):
     html = read(page)
     parts = []
     for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S):
@@ -100,11 +108,33 @@ def check_shared_scope(page="index.html"):
         src = re.search(r"""\bsrc=["']([^"'?]+)""", attrs)
         if src is None:
             parts.append((f"{page} inline", body))
-        elif src.group(1) == "generator.js" or src.group(1) in SCRIPTS:
-            parts.append((src.group(1), read(src.group(1))))
-    missing = [rel for rel in ["generator.js"] + SCRIPTS if rel not in {name for name, _ in parts}]
-    if missing:
-        fail("shared scope", f"{page} does not load {', '.join(missing)}")
+            continue
+        # Only the project's own files are read; a script from another
+        # host is not in the repo to parse.
+        if re.match(r"(?:[a-z]+:)?//", src.group(1)):
+            continue
+        # A root-absolute src (404.html writes every path that way, since
+        # it is served at any depth) is relative to the site root, which
+        # is the repo root, not to the page's folder or the file system's.
+        if src.group(1).startswith("/"):
+            rel = os.path.normpath(src.group(1).lstrip("/"))
+        else:
+            rel = os.path.normpath(os.path.join(os.path.dirname(page), src.group(1)))
+        if not (ROOT / rel).is_file():
+            fail("shared scope", f"{page} loads {src.group(1)}, which is not in the repo")
+            continue
+        parts.append((rel, read(rel)))
+    # The app page must load every one of its scripts; the other pages
+    # load what they need, and are held only to parsing as one.
+    if page == "index.html":
+        missing = [rel for rel in ["generator.js"] + SCRIPTS if rel not in {name for name, _ in parts}]
+        if missing:
+            fail("shared scope", f"{page} does not load {', '.join(missing)}")
+            return
+    # One script alone was already parsed above; there is nothing for it
+    # to clash with.
+    if len(parts) < 2:
+        notes.append(f"shared scope: {page} runs {len(parts)} script, nothing to clash with")
         return
     source, starts, line = [], [], 1
     for name, code in parts:
@@ -221,8 +251,11 @@ def stale_on_base(asset, files, was, base):
     changed after it, the bump was owed and this push pays it.
     """
     name = r"screenshot[^?\"' ]*" if asset == "screenshot" else re.escape(asset)
+    # -G is a POSIX regex, not Python's, and macOS's has no \b: with it the
+    # search matched nothing on a Mac and every catch-up bump failed there.
+    # A non-digit or the line's end says the same thing on both.
     set_at = subprocess.run(
-        ["git", "log", "--reverse", "--format=%H", "-G", rf"{name}\?v={was}\b",
+        ["git", "log", "--reverse", "--format=%H", "-G", rf"{name}\?v={was}([^0-9]|$)",
          base, "--", *VERSIONED],
         cwd=ROOT, text=True, capture_output=True,
     ).stdout.split()
@@ -352,14 +385,19 @@ def parse_link_format(html):
     else:
         block = re.search(r'<select id="autoSpeed"(.*?)</select>', html, re.S)
         choices["autoSpeed"] = re.findall(r'<option value="([^"]*)"', block.group(1)) if block else []
-    # Directions are built in JS, not markup, and the widest list is the one
-    # the shared 2-or-more-bit field has to hold.
+    # Directions are built in JS, not markup, one list per shape. Every
+    # list travels as an index in the one shapeMaskDirection field, so
+    # each must fit that width and each must only grow at its end. They
+    # are kept apart, as shapeMaskDirection.<shape>, because a reorder of
+    # any one repaints old links, whichever list happens to be longest.
     dirs = re.search(r"const SHAPE_MASK_DIRECTIONS = \{(.*?)\n\s*\};", html, re.S).group(1)
-    choices["shapeMaskDirection"] = max(
-        (re.findall(r'value: "([^"]*)"', shape.group(2)) for shape in
-         re.finditer(r"(\w+): \[(.*?)\],\n", dirs, re.S)),
-        key=len, default=[],
-    )
+    for shape in re.finditer(r"(\w+): \[(.*?)\]", dirs, re.S):
+        choices[f"shapeMaskDirection.{shape.group(1)}"] = re.findall(r'value: "([^"]*)"', shape.group(2))
+    # Each layer's Motion menu travels in the tail as its option index,
+    # so its order is as much the format as the menus above. Its width
+    # is a tail field's, which check_link_format reads from the tail.
+    block = re.search(r'<select class="l-motion"(.*?)</select>', html, re.S)
+    choices["layerMotion"] = re.findall(r'<option value="([^"]*)"', block.group(1)) if block else []
     lock_src = re.search(
         r"const COMPACT_LOCK_IDS = \[(.*?)\n\s*\);", html, re.S
     ).group(1)
@@ -398,13 +436,19 @@ def check_link_format():
 
     # Every menu must fit its field. autoSpeed stores index + 1, keeping 0
     # for "still", so it holds one fewer than the rest.
+    # A shape's direction list is held to the one shapeMaskDirection width.
+    # layerMotion takes a tail field's width, not a COMPACT_BITS one, and
+    # menu_fits below checks it against the tail.
     for name, options in fmt["choices"].items():
-        width = fmt["bits"][name]
+        if name == "layerMotion":
+            continue
+        key = name.split(".")[0]
+        width = fmt["bits"][key]
         room = 2 ** width - (1 if name == "autoSpeed" else 0)
         if len(options) > room:
             fail("link format", f"{name} has {len(options)} options, {width} bits hold {room}")
         elif len(options) == room:
-            fail("link format", f"{name} is full at {len(options)} options; widen COMPACT_BITS.{name} before adding another")
+            fail("link format", f"{name} is full at {len(options)} options; widen COMPACT_BITS.{key} before adding another")
 
     # Every slider must fit its field, at both ends of its range.
     for key, width, offset, scale in fmt["layers"]:
@@ -558,6 +602,16 @@ def check_link_compat(base, current):
                 return
 
     for name, options in old["choices"].items():
+        # A whole list gone (a shape dropped from SHAPE_MASK_DIRECTIONS,
+        # say) leaves every old link that chose one of its entries with
+        # nothing to read the index against.
+        if options and name not in current["choices"]:
+            fail(
+                "link compat",
+                f"{name} options: the list is gone, and old links still carry "
+                "indexes into it. Keep it, or bump COMPACT_VERSION",
+            )
+            continue
         appended_only(f"{name} options", options, current["choices"].get(name, []))
     for what, was, now in (
         ("lock ids", old["locks"], current["locks"]),
