@@ -683,7 +683,17 @@
       if (!isObject(data)) throw new Error("not a composition");
       const el = (id) => document.getElementById(id);
       const listed = (id, value, fallback) => ([...el(id).options].some((o) => o.value === value) ? value : fallback);
+      // A control turns what it is given into a string, and an object
+      // whose toString is broken throws there, partway through. Only a
+      // string, a number or a boolean can be a setting, so anything else,
+      // null included, is treated as absent: the top level's checks and
+      // defaults below then apply, and a layer value falls back to the
+      // default layer's rather than blanking its control.
+      const settable = (value) => ["string", "number", "boolean"].includes(typeof value);
       const out = Object.assign({}, data);
+      Object.keys(out).forEach((key) => {
+        if (key !== "layerA" && key !== "layerB" && key !== "locks" && !settable(out[key])) delete out[key];
+      });
       if (!/^#[0-9a-f]{6}$/i.test(out.bgColor)) out.bgColor = el("bgColor").defaultValue;
       ["width", "height", "blockSize"].forEach((key) => {
         if (!Number.isFinite(parseFloat(out[key]))) out[key] = el(key).defaultValue;
@@ -691,6 +701,9 @@
       out.shapeMask = listed("shapeMask", out.shapeMask, "none");
       ["layerA", "layerB"].forEach((prefix) => {
         const layer = Object.assign({}, defaults[prefix], isObject(data[prefix]) ? data[prefix] : null);
+        LAYER_FIELDS.forEach(({ key }) => {
+          if (!settable(layer[key])) layer[key] = defaults[prefix][key];
+        });
         layer.symmetry = listed(prefix + "-symmetry", layer.symmetry, defaults[prefix].symmetry);
         layer.texture = listed(prefix + "-texture", layer.texture, "streaks");
         layer.motion = listed(prefix + "-motion", layer.motion, "same");
@@ -1994,7 +2007,15 @@
         if (gifExporting) return;
         const data = slotStore.read(btn.dataset.slot);
         if (!data) return;
-        applySnapshot(upgradeState(data));
+        // A slot is only as whole as the build that wrote it, as a link
+        // is; one that cannot be applied says so rather than failing
+        // silently, as the link path does.
+        try {
+          applySnapshot(upgradeState(data));
+        } catch (err) {
+          showToast(`Couldn't load Slot ${btn.dataset.slot}`, { error: true });
+          return;
+        }
         showToast(`Loaded Slot ${btn.dataset.slot}`);
       });
     });
