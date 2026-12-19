@@ -5,15 +5,15 @@ changed without waiting for their next crawl. Google does not use it. A
 site proves it may submit URLs by serving a key file from its root, and
 the key is public by design: the file is the proof, not a secret.
 
-The deploy pipeline is a push to main, so this runs from CI after one,
-while the deploy job in checks.yml is still waiting on the checks and
-the smoke test. The deploy has taken minutes from push to live, so the
+The deploy pipeline is a push to main, which Cloudflare Workers Builds
+picks up on its own, so this runs from CI after one while that deploy is
+still building. The deploy can take minutes from push to live, so the
 script waits up to fifteen for
 every changed page to serve, byte for byte, the file this push carries,
 and submits only then. A page whose stylesheet or script changed matches
 too, since its ?v= moved with it. It asks for the plain URL, as a crawler
 does, so the edge's copy of the old HTML counts as not live yet. A deploy
-that never lands (a failing check stops it) is never submitted.
+that never lands (a failing build stops it) is never submitted.
 
 This used to wait for the key file, which every deploy already serves, so
 the wait returned at once and only a fixed 90 second grace stood between
