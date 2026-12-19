@@ -251,8 +251,11 @@ def stale_on_base(asset, files, was, base):
     changed after it, the bump was owed and this push pays it.
     """
     name = r"screenshot[^?\"' ]*" if asset == "screenshot" else re.escape(asset)
+    # -G is a POSIX regex, not Python's, and macOS's has no \b: with it the
+    # search matched nothing on a Mac and every catch-up bump failed there.
+    # A non-digit or the line's end says the same thing on both.
     set_at = subprocess.run(
-        ["git", "log", "--reverse", "--format=%H", "-G", rf"{name}\?v={was}\b",
+        ["git", "log", "--reverse", "--format=%H", "-G", rf"{name}\?v={was}([^0-9]|$)",
          base, "--", *VERSIONED],
         cwd=ROOT, text=True, capture_output=True,
     ).stdout.split()
