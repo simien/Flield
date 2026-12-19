@@ -178,7 +178,11 @@ texture instead of a clipped shape.
 
 Grids are flat typed arrays, the field is cached between renders that don't
 change it, and the canvas is painted once at cell resolution and scaled up.
-A full-resolution render stays well under a frame at typical sizes.
+Everything runs on the page's main thread. Measured in Node on two machines,
+the generator alone takes 12 to 30 ms for a still at the default 1200 by 630
+and 45 to 90 ms for a frame of Wind, the costliest motion. At 1920 by 1080 a
+Wind frame takes 120 to 220 ms, so a large moving canvas previews at a few
+frames a second and the controls wait on each one.
 
 ## Credits
 
