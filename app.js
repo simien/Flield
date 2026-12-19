@@ -1895,20 +1895,24 @@
     function applyGeneral(values) {
       // Absent from every slot and link written while the beat was a
       // five-entry menu that only travelled with an autoplay flag; those
-      // carry it as `autoplay` instead, which decodeCompact copies into
-      // both, since one number is what it meant by both.
-      if (values.speed) {
-        speedInput.value = Math.max(parseInt(speedInput.min, 10) || 0, speedStep(values.speed));
+      // carry it as `autoplay` instead, and one number is what it meant
+      // by both. decodeCompact copies it into both for a ?c= link, but a
+      // ?state= link or a slot from then arrives here with autoplay
+      // alone, so it is read as the fallback for each.
+      const speed = values.speed || values.autoplay;
+      const interval = values.interval || values.autoplay;
+      if (speed) {
+        speedInput.value = Math.max(parseInt(speedInput.min, 10) || 0, speedStep(speed));
       }
       // The interval slider only stops on multiples of its step, so a
       // value between two of them is rounded here rather than left to
       // the browser to clamp downward without saying so. A link written
       // when the beat was one five-entry menu can carry 3s or 10s,
       // neither of which is a stop.
-      if (values.interval) {
+      if (interval) {
         const lo = parseInt(intervalInput.min, 10) || 0;
         const step = parseInt(intervalInput.step, 10) || 1;
-        intervalInput.value = Math.max(lo, Math.round(speedStep(values.interval) / step) * step);
+        intervalInput.value = Math.max(lo, Math.round(speedStep(interval) / step) * step);
       }
       // Absent from every slot and link written before these existed,
       // and what those meant is the default, so absent resets rather
