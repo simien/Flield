@@ -13,8 +13,8 @@
 # 'unsafe-inline', so a script injected into a page does not run. A nonce
 # would need a server to mint it, and there is none. Editing an inline
 # script changes its hash, and a script whose hash is missing is blocked;
-# checks.py lists the hash to add, and the deploy runs checks.py, so a
-# missed one stops the deploy rather than the app. The policy also keeps
+# checks.py lists the hash to add, and the deploy waits for checks.py to
+# pass, so a missed one stops the deploy rather than the app. The policy also keeps
 # out scripts from any other host, re-basing, plugins, forms posting
 # elsewhere, and framing by any page at all. img-src allows data: for the
 # favicon the app redraws on every load. Exports leave through a blob:

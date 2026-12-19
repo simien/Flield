@@ -1,4 +1,4 @@
-# CI for a repo with no build step and no test suite, in two jobs.
+# CI for a repo with no build step and no test suite, in four jobs.
 # checks runs .github/scripts/checks.py, the structural checks, which run
 # the same way on a laptop as they do here:
 #
@@ -9,9 +9,13 @@
 #
 #     node .github/scripts/smoke.mjs
 #
-# Nothing is installed. python3, node and Chrome are already on the runner,
-# and neither script imports anything outside its standard library, so
-# there is no lockfile to refresh.
+# On a push to main, gate checks the commit is still main's once both have
+# passed, and deploy then puts it on flield.com.
+#
+# Nothing is installed for the checks or the smoke test. python3, node and
+# Chrome are already on the runner, and neither script imports anything
+# outside its standard library, so there is no lockfile to refresh. The one
+# thing fetched is Wrangler, in the deploy job, at an exact version.
 name: checks
 
 on:
@@ -97,3 +101,125 @@ jobs:
         env:
           CHROME: google-chrome
         run: node .github/scripts/smoke.mjs
+
+  # The deploy to flield.com, which runs only once both jobs above have
+  # passed on a push to main. Until 18 December 2026 Cloudflare Workers
+  # Builds deployed every push to main on its own, beside these checks
+  # rather than after them, so a commit that failed them was already live
+  # by the time they said so: 8a0bd18 failed five checks on 7 November
+  # and deployed twelve seconds later. A pull request never deploys.
+  #
+  # The gate asks GitHub where main is before the deploy takes its lock.
+  # GitHub keeps one running and one pending job per concurrency group,
+  # and a newly queued one cancels the pending one, so with three quick
+  # pushes an older run arriving last would cancel the newest run's
+  # deploy and then skip its own, leaving the site behind main. A run
+  # whose commit is no longer main's stops here, before it can queue.
+  # Only an exact refs/heads/main counts: ls-remote matches a pattern
+  # against the end of every ref, so a branch named a/refs/heads/main
+  # would match too.
+  gate:
+    needs: [checks, smoke]
+    # Only this repository deploys. A fork that pushes to its own main
+    # runs this workflow too, with no secrets, and would fail at deploy.
+    if: >-
+      github.repository == 'simien/Flield' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      current: ${{ steps.main.outputs.current }}
+    steps:
+      - id: main
+        run: |
+          MAIN=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | awk '$2 == "refs/heads/main" { print $1 }')
+          if [ -z "$MAIN" ]; then
+            echo "could not read main from origin; not deploying" >&2
+            exit 1
+          fi
+          if [ "$MAIN" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not deploying: main has moved on to $MAIN since $GITHUB_SHA was pushed, and the run for that push deploys it."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    # The secrets live in the production environment, which only main may
+    # deploy to, so a workflow run from any other branch cannot read them.
+    environment: production
+    # An npm install or a Cloudflare call that hangs would otherwise hold
+    # the deploy lock below for the six hours GitHub allows a job.
+    timeout-minutes: 10
+    # One deploy at a time. A second push waits for the first to finish
+    # rather than cancelling it partway. This does not decide which
+    # commit deploys last: each push runs checks and smoke on its own,
+    # so of two quick pushes the newer one's jobs can finish first and
+    # deploy, and the older one's deploy then queues behind it and would
+    # roll the site back. The gate above and the deploy step below both
+    # guard against that.
+    concurrency:
+      group: deploy-flield
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Wrangler and its dependencies come from npm on every run, so
+          # the job's GitHub token is not left in .git/config for them.
+          persist-credentials: false
+
+      # Wrangler from npm at an exact version, rather than Cloudflare's
+      # wrangler-action. The action would install the same Wrangler from
+      # npm and add a second piece of outside code to pin and to trust
+      # with the token. Wrangler 4.176.0 needs node 22.19 or later, and
+      # the runner image ships 22.23. Its own dependencies are resolved
+      # from npm on each run, as they would be under the action.
+      #
+      # It is installed in a step of its own, which holds no secrets,
+      # because npm runs the install scripts of every package in
+      # Wrangler's tree. Run as `npx wrangler deploy`, those scripts ran
+      # in the step that held the Cloudflare token. It goes under
+      # RUNNER_TEMP, outside the checkout, so nothing it writes lands in
+      # the tree that is deployed.
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/wrangler" --no-save --no-audit --no-fund wrangler@4.176.0
+
+      # Before deploying, the step asks GitHub where main is now. If a
+      # newer push has landed since this run started, this commit is no
+      # longer the one the site should serve: the newer run either
+      # deployed already or deploys once its own checks pass, and
+      # deploying this one would put an older commit live. So it logs
+      # that and stops without failing. If the newer run's checks fail,
+      # the site stays on whatever was live before, which is the same
+      # as any failed push. The repo is public, so
+      # ls-remote needs no credentials, and GITHUB_SHA is already in the
+      # environment rather than pasted into the script.
+      #
+      # Wrangler runs the build command in wrangler.jsonc first, which is
+      # checks.py again. The checks job has already passed against the
+      # real base; this run has no base and a one-commit clone, so it
+      # skips the comparisons and the sitemap dates and takes seconds.
+      # Wrangler reads wrangler.jsonc from the working directory, which
+      # is the checkout, wherever its own files are installed.
+      #
+      # The token and the account id reach Wrangler through env, which it
+      # reads, and never appear in the script.
+      - name: Deploy the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          MAIN=$(git ls-remote origin refs/heads/main | awk '$2 == "refs/heads/main" { print $1 }')
+          if [ -z "$MAIN" ]; then
+            echo "could not read main from origin; not deploying" >&2
+            exit 1
+          fi
+          if [ "$MAIN" != "$GITHUB_SHA" ]; then
+            echo "Skipping deploy: main has moved on to $MAIN since $GITHUB_SHA was pushed, and the run for that push deploys it."
+            exit 0
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
