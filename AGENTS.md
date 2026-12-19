@@ -625,25 +625,20 @@ link points at `github.io`. `.nojekyll` stays so that a republished Pages
 copy would not run Jekyll over the files; republishing is Settings, Pages,
 deploy from `main` at the root.
 
-A push to main deploys through the `deploy` job in
-`.github/workflows/checks.yml`, which runs `wrangler deploy` only after
-the `checks` and `smoke` jobs pass; a pull request never deploys, and a
-failing check means the commit stays off the site. A `gate` job first
-skips the deploy when main has already moved past the commit, so an
-older push never lands over a newer one. The deploy reads two secrets,
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, from the GitHub
-environment `production`, whose deployment branches are limited to
-main, so no other branch's workflow can read them.
-Until 18 December 2026 Cloudflare Workers Builds deployed each push on
-its own, beside the checks rather than after them. The owner turns its
-automatic deploy off once an Actions deploy is verified. Until then both
-deploy the same commit, which is harmless, but the gate is not in force:
-Workers Builds still puts a failing commit live.
+Cloudflare Workers Builds deploys each push to main on its own, in about
+45 seconds, and it cannot see GitHub's checks. Branch protection on main
+is what keeps a failing commit off the site: a change reaches main only
+through a pull request whose `checks` and `smoke` jobs in
+`.github/workflows/checks.yml` pass against an up-to-date base, and the
+rule binds admins too. Before it, Workers Builds deployed beside the
+checks rather than after them: 8a0bd18 failed five checks on 7 November
+2026 and was live twelve seconds later. A deploy job in Actions was
+built on 18 December to close that gap and was replaced by the branch
+rule the next day, before it ever ran, so GitHub holds no Cloudflare
+token. A pull request's branch gets a Workers Builds preview at its own
+`workers.dev` address, which never touches flield.com.
 
-A push now reaches flield.com once both jobs and the deploy have run,
-an estimated two or three minutes against the 45 seconds Workers Builds
-took; the first Actions deploy's timings will say. For a minute or so
-after that, the edge can still hand back the previous HTML on a plain
+For a minute or so after a deploy, the edge can still hand back the previous HTML on a plain
 request, with `cf-cache-status: HIT`, while the same URL with a
 cache-busting query returns the new copy. Two pages reporting an old `?v=` right after
 a deploy is that, not a deploy that half landed; check with a throwaway
@@ -665,8 +660,8 @@ the workflow's `paths`.
 script, a document page's script or the theme script every page shares
 changes its hash, and the browser refuses the old one: the page serves 200 with
 nothing running. `checks.py` names the hash to add and the stale one to
-drop, and the deploy waits for it to pass, so a missed update stops the
-deploy rather than the site. Copy the hash it prints into `script-src`.
+drop, and main takes a merge only once it passes, so a missed update
+stops the merge rather than the site. Copy the hash it prints into `script-src`.
 
 ## The brand is type and logo, never the interface's colors
 

@@ -21,8 +21,8 @@
 //
 // It does not run from checks.py. Wrangler runs checks.py as its build
 // command before every deploy and every `wrangler dev`, so that one stays
-// quick and needs no browser. This runs as its own job in checks.yml, and
-// the deploy job there waits for it.
+// quick and needs no browser. This runs as its own job in checks.yml, which
+// main's branch protection requires to pass before a pull request merges.
 
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";

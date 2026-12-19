@@ -12,29 +12,24 @@
   // changes no runtime behavior.
   "compatibility_date": "2026-09-11",
 
-  // Deploys run from GitHub Actions: the deploy job in checks.yml runs
-  // `wrangler deploy` on a push to main once the checks and smoke jobs have
-  // passed. The checks job is the real gate. It compares against the
-  // commit before the push, so the cache-bust and link-compat comparisons
-  // and the sitemap dates all run before anything goes live.
+  // Cloudflare Workers Builds deploys each push to main by itself, with no
+  // view of GitHub's checks. What keeps a failing commit off the site is
+  // main's branch protection: a pull request merges only once the checks
+  // and smoke jobs in checks.yml pass, and those compare against the base
+  // branch, so the cache-bust and link-compat comparisons and the sitemap
+  // dates have all run before anything reaches main. Before that rule,
+  // 8a0bd18 failed five checks on 7 November and deployed twelve seconds
+  // later.
   //
-  // Wrangler still runs this command before every `wrangler deploy` and
-  // `wrangler dev`, and aborts on a non-zero exit. In the deploy job that
-  // is checks.py a second time, with no base and a one-commit clone, so it
-  // skips what needs history and takes a few seconds. It stays because a
-  // deploy or a `wrangler dev` run by hand gets the same checks.
-  //
-  // Until 18 December 2026 Cloudflare Workers Builds deployed each push to
-  // main by itself, beside CI rather than after it: 8a0bd18 failed five
-  // checks on 7 November and deployed twelve seconds later. This file
-  // said that deploy ran checks.py too, and no build log ever confirmed
-  // it. Cloudflare's Workers Builds configuration page
+  // Wrangler runs this command before every `wrangler deploy` and
+  // `wrangler dev` and aborts on a non-zero exit, so a deploy or a
+  // `wrangler dev` run by hand gets the same checks, without a base: it
+  // skips what needs history and takes a few seconds. Cloudflare's
+  // Workers Builds configuration page
   // (developers.cloudflare.com/workers/ci-cd/builds/configuration/) says
-  // Workers Builds does not use this command as its build command and
-  // "does not honor the configurations set in Custom Builds", while also
-  // saying its default deploy command, `npx wrangler deploy`, runs it.
-  // Workers Builds' automatic deploy is to be turned off once an Actions
-  // deploy is verified; until then both deploy the same commit.
+  // Workers Builds does not use this command as its build command, while
+  // also saying its default deploy command, `npx wrangler deploy`, runs it.
+  // No build log has confirmed either, so the gate is the branch rule.
   "build": { "command": "python3 .github/scripts/checks.py" },
 
   "assets": {
