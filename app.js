@@ -2119,6 +2119,13 @@
       // is about to go inert, or out on the strip; the button for the
       // panel that was up takes it instead.
       const panel = sheetShowing();
+      // The picker hangs from a swatch in the sheet, which is about to
+      // slide away and go inert. Only below the breakpoint: above it the
+      // sidebar stays on screen, and the one call made during load, from
+      // syncActionBar, comes from there, before picker.js has run. It
+      // closes before focus is read, because closing hands focus back to
+      // its swatch, and from there the sheet's button takes it below.
+      if (!open && narrowLayout.matches && !colorPopover.hidden) closeColorPicker();
       const focusInside = !open && controls.contains(document.activeElement);
       document.body.classList.toggle("sidebar-open", open);
       if (!open) document.body.classList.remove("sheet-tall");
@@ -2393,6 +2400,9 @@
     syncActionBar();
     syncWide();
     narrowLayout.addEventListener("change", () => {
+      // Either way the swatch the picker hangs from moves: into a closed
+      // sheet, or out of an open one into the sidebar.
+      if (!colorPopover.hidden) closeColorPicker();
       syncActionBar();
       syncWide();
     });
