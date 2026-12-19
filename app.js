@@ -536,6 +536,9 @@
       const select = document.getElementById("shapeMaskDirection");
       const directions = SHAPE_MASK_DIRECTIONS[shapeMask];
       if (!directions) {
+        // Home first if it is pinned above the bar, as updateMotionUI
+        // does below, or the strip is left empty.
+        if (field.closest("#lastControl")) returnLastField();
         field.hidden = true;
         return;
       }
